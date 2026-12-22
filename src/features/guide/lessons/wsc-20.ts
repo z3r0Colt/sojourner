@@ -31,7 +31,7 @@ export const WSC_20: LessonData = {
       "Read Question 20. God, “out of his mere good pleasure, from all eternity, elected some to everlasting life”, and entered into a covenant of grace “to deliver them out of the estate of sin and misery, and to bring them into an estate of salvation by a Redeemer.” Notice where it begins: not in anything in us, but in his mere good pleasure.",
     ),
     standards(
-      "Read the Confession 7.3. In the covenant of grace God “freely offered unto sinners life and salvation by Jesus Christ, requiring of them faith in him that they may be saved.” Then 7.5 and 7.6: one covenant, administered by promises and sacrifices before Christ, and by the word and sacraments since.",
+      "Read the Confession 7.3. In the covenant of grace God “freely offereth unto sinners life and salvation by Jesus Christ, requiring of them faith in him that they may be saved.” Then 7.5 and 7.6: one covenant, administered by promises and sacrifices before Christ, and by the word and sacraments since.",
       "wcf",
       7,
       3,
