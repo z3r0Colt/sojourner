@@ -7,7 +7,37 @@ commit history; each release's installers and their checksums are on the
 
 ## Unreleased
 
-Nothing yet.
+**Guided study**
+
+- A second course: **Reformed Doctrine**, six tracks
+  (Foundations; First Steps in the Christian Life; Scripture and
+  Interpretation; Old Testament Survey; New Testament Survey; The Doctrine
+  of God) of 44 modules, 176 lessons in all. The cards at the top of
+  Guided study choose between it and the Shorter Catechism course.
+- Each lesson reads like a book, and every Scripture reference in it opens
+  the Bible beside it, every reference to the Confession or the Catechisms
+  the Confessions. **This week** at the top lists the assigned Scripture, the
+  lesson, the catechism question to learn and the review questions, and
+  ticks each as it is done. "Your turn" exercises and the review questions
+  are answered in place.
+- Each module ends with an assessment and each track with an examination:
+  Part A marked by its key, with why the best wrong answer is wrong; Parts B
+  and C marked by the student against the grading guide and the rubric.
+  Nothing is locked.
+- On the desktop: print a lesson, your answers to an assessment (with the
+  key and guides, to read with an elder), a blank copy or the key for a
+  class, and a notebook of everything written.
+- Confessions on this passage lists, under **Taught in Guided study**, the
+  Reformed Doctrine lessons that expound the verse.
+- Today's Continue follows the course opened last.
+
+**Fixed**
+
+- Three words in the texts now read as first printed: the Confession 7.3
+  "freely offereth unto sinners" (it said "offered"), 21.5 "Beside religious
+  oaths ... thanksgivings upon special occasions" (it said "besides" and
+  "several"), and Matthew 26:39 in the KJV "went a little farther" (it said
+  "further").
 
 ## 0.5.0 (2026-11-12)
 

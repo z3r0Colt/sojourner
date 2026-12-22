@@ -273,10 +273,32 @@ export interface LessonProgress {
   quiz: Record<string, QuizResult>;
 }
 
+/** A module assessment or track examination of a course of reading lessons
+ * (the Institute): Part A's picks and score, the answers written for Parts
+ * B ("b1"...) and C ("c"), and the student's own marks against the grading
+ * guide ("b1": satisfactory) and the rubric ("c:Accuracy": met). */
+export interface AssessmentProgress {
+  startedAt: string;
+  picks?: number[];
+  score?: number;
+  answers: Record<string, string>;
+  marks: Record<string, boolean>;
+  /** Read with an elder or a mature believer: when, and (if given) who. */
+  elderAt?: string;
+  elder?: string;
+  passedAt?: string;
+}
+
 export interface GuideState {
   lessons: Record<string, LessonProgress>;
-  /** The lesson last opened, for "Continue". */
+  /** The lesson last opened in any course, for Today's "Continue". */
   current?: string;
+  /** The course the Guided study page shows ("wsc", "rti"). */
+  course?: string;
+  /** Each course's lesson last opened, for its own "Continue". */
+  last?: Record<string, string>;
+  /** Assessments and examinations, by id ("rti.m01.a", "rti.t1.x"). */
+  assessments?: Record<string, AssessmentProgress>;
   /** Lessons show their "Go deeper" section open. */
   deeper?: boolean;
   /** The student leads a class: lessons offer a handout and a leader's copy. */
@@ -296,7 +318,22 @@ export function newProgress(now: string): LessonProgress {
 /** `state` with one lesson's progress changed (started now if it was not). */
 export function withLesson(state: GuideState, lessonId: string, now: string, change: (p: LessonProgress) => LessonProgress): GuideState {
   const current = state.lessons[lessonId] ?? newProgress(now);
-  return { ...state, current: lessonId, lessons: { ...state.lessons, [lessonId]: change(current) } };
+  const course = courseOf(lessonId);
+  return {
+    ...state,
+    current: lessonId,
+    course,
+    last: { ...state.last, [course]: lessonId },
+    lessons: { ...state.lessons, [lessonId]: change(current) },
+  };
+}
+
+/** The course a lesson or assessment id belongs to: "rti.m01.l1" is the
+ * Institute's ("rti"); the Shorter Catechism course's ids ("wsc-33") have
+ * no dot. */
+export function courseOf(id: string): string {
+  const dot = id.indexOf(".");
+  return dot > 0 ? id.slice(0, dot) : "wsc";
 }
 
 export function markDone(p: LessonProgress, stepId: string, now: string): LessonProgress {
@@ -323,7 +360,9 @@ export function stepsDone(lesson: Lesson, p: LessonProgress | undefined): { done
 /** The lesson to continue: the one last opened if it is unfinished, else
  * the first unfinished lesson in course order. */
 export function nextLesson(state: GuideState, lessons: Lesson[] = LESSONS): Lesson | undefined {
-  const current = state.current ? lessons.find((l) => l.id === state.current) : undefined;
+  // The course's own last lesson: the last opened anywhere may be another course's.
+  const lastId = state.last?.wsc ?? state.current;
+  const current = lastId ? lessons.find((l) => l.id === lastId) : undefined;
   if (current && !state.lessons[current.id]?.completedAt) return current;
   return lessons.find((l) => !state.lessons[l.id]?.completedAt);
 }

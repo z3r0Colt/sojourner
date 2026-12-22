@@ -44,6 +44,7 @@ import { bookName } from "../lib/passage";
 import { isPsalmNumber, psalmShown } from "../features/psalter/psalterParams";
 import { dictionaryWorkShown } from "../features/dictionary/websterDisplay";
 import { lessonById } from "../features/guide/course";
+import { instituteItem, itemLabel, itemTitle } from "../features/guide/institute/data";
 import { PASSAGE_KINDS, type PaneContent, type PaneKind, type ParamsOf } from "../state/workspaceStore";
 
 /**
@@ -297,7 +298,9 @@ export const PANE_KINDS: Registry = {
     icon: GraduationCap,
     title: (p) => {
       const lesson = p.lessonId ? lessonById(p.lessonId) : undefined;
-      return lesson ? `Lesson ${lesson.number} · ${lesson.title}` : "Guided study";
+      if (lesson) return `Lesson ${lesson.number} · ${lesson.title}`;
+      const item = instituteItem(p.lessonId);
+      return item ? `${itemLabel(item)} · ${itemTitle(item)}` : "Guided study";
     },
     defaultWidth: 560,
     acceptsPassage: false,

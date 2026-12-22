@@ -1,0 +1,37 @@
+Quotations compared with the KJV and the 1647 Standards as the app ships them.
+Each entry: where, the reference, and the words that differ (the course's words -> the source's).
+1084 block quotations with a reference checked; 11 differ.
+
+Module 1 Lesson 1  (WCF 1.1)
+    unexcusable  ->  inexcusable
+
+Module 2 Lesson 3  (WCF 15.2)
+    endeavouring  ->  endeavoring
+
+Module 2 Lesson 4  (WCF 11.1)
+    any thing  ->  anything
+
+Module 2 Lesson 4  (WCF 7.3)
+    uncapable  ->  incapable
+
+Module 3 Lesson 1  (WCF 21.6)
+    wilfully  ->  willfully
+
+Module 5 Lesson 2  (WCF 19.5)
+    for ever  ->  forever
+
+Module 6 Lesson 3  (WCF 21.6)
+    wilfully  ->  willfully
+
+Module 7 Lesson 4  (WCF 21.6)
+    wilfully  ->  willfully
+
+Module 12 Lesson 2  (WCF 10.2)
+    any thing  ->  anything
+
+Module 12 Lesson 3  (WCF 7.3)
+    uncapable  ->  incapable
+
+Module 17 Lesson 2  (WCF 19.5)
+    for ever  ->  forever
+
