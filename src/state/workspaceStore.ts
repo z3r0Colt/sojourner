@@ -219,6 +219,13 @@ export interface PsalterParams {
   view: PsalterTab;
 }
 
+export interface QuotationsParams {
+  /** The book chosen on the ring, of either Testament, or none. */
+  bookId: number | null;
+  /** The book at the other end of the ribbon chosen, or all of them. */
+  partnerId: number | null;
+}
+
 export type PaneContent =
   | { kind: "bible"; params: BibleParams }
   | { kind: "interlinear"; params: PassageParams }
@@ -247,6 +254,7 @@ export type PaneContent =
   | { kind: "family"; params: EmptyParams }
   | { kind: "guide"; params: GuideParams }
   | { kind: "harmony"; params: EmptyParams }
+  | { kind: "quotations"; params: QuotationsParams }
   | { kind: "sermons"; params: EmptyParams }
   | { kind: "sermon"; params: SermonParams }
   | { kind: "illustrations"; params: EmptyParams }
@@ -290,6 +298,7 @@ export const PANE_KIND_LIST: readonly PaneKind[] = [
   "family",
   "guide",
   "harmony",
+  "quotations",
   "sermons",
   "sermon",
   "illustrations",

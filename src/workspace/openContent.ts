@@ -137,6 +137,8 @@ export function completeParams<K extends PaneKind>(kind: K, partial: Partial<Par
       return { id: null, ...partial } as unknown as ParamsOf<K>;
     case "timeline":
       return { eventId: null, year: null, ...partial } as unknown as ParamsOf<K>;
+    case "quotations":
+      return { bookId: null, partnerId: null, ...partial } as unknown as ParamsOf<K>;
     case "settings":
       return { section: null, ...partial } as unknown as ParamsOf<K>;
     case "psalter":

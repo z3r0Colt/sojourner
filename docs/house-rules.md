@@ -27,6 +27,7 @@ tutorial, messages and the README.
 | A narrow pane that follows the text | a **study pane** | a panel, a sidebar |
 | The strip that opens study panes | **Study this passage** | the Add pane strip (its name in code) |
 | Your notes on the passage being read, as a study pane | **My study** | Mine |
+| The ring of books and its passages | **Quotations** | the ring, connections |
 | The courses | **Guided study** | the tutorial |
 | The tour, the shortcuts and the tutorial | **Help** | Tutorial (the section's key in code) |
 | What a new install says it came for | its **purpose** | a mode, a profile |

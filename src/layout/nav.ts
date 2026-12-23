@@ -1,4 +1,4 @@
-import { BookA, BookMarked, BookOpen, Brain, CalendarCheck, CalendarRange, Columns3, GraduationCap, HeartHandshake, Highlighter, HouseHeart, Languages, Library, Lightbulb, ListMusic, MapPin, Mic, NotebookPen, ScrollText, Sunrise, Users, type LucideIcon } from "lucide-react";
+import { BookA, BookMarked, BookOpen, Brain, CalendarCheck, CalendarRange, Columns3, GraduationCap, HeartHandshake, Highlighter, HouseHeart, Languages, Library, Lightbulb, ListMusic, MapPin, Mic, NotebookPen, Quote, ScrollText, Sunrise, Users, type LucideIcon } from "lucide-react";
 
 /**
  * Every page the sidebar can offer, in the order it offers them. The
@@ -40,6 +40,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { to: "/", label: "Bible", icon: BookOpen, end: true },
       { to: "/harmony", label: "Harmony", icon: Columns3 },
+      { to: "/quotations", label: "Quotations", icon: Quote },
     ],
   },
   {

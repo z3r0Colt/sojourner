@@ -24,6 +24,7 @@ import {
   ScrollText,
   Search,
   Users,
+  Quote,
   Settings,
   StickyNote,
   Sunrise,
@@ -304,6 +305,15 @@ export const PANE_KINDS: Registry = {
     listed: true,
   },
   harmony: { kind: "harmony", label: "Harmony", icon: Columns3, title: () => "Harmony of the Gospels", defaultWidth: 900, acceptsPassage: false, listed: true },
+  quotations: {
+    kind: "quotations",
+    label: "Quotations",
+    icon: Quote,
+    title: (p, ctx) => (p.bookId ? `Quotations · ${bookName(ctx.books, p.bookId)}` : "Quotations"),
+    defaultWidth: 900,
+    acceptsPassage: false,
+    listed: true,
+  },
   sermons: { kind: "sermons", label: "Sermons", icon: Mic, title: () => "Sermons", defaultWidth: 900, acceptsPassage: false, listed: true },
   // The title is the sermon's own; the pane fills it in through the title
   // context, which the manager keeps up to date as sermons are renamed.
@@ -472,6 +482,10 @@ export function routeFor(content: PaneContent): string {
       return content.params.lessonId ? `/guide/${encodeURIComponent(content.params.lessonId)}` : "/guide";
     case "harmony":
       return "/harmony";
+    case "quotations": {
+      const { bookId, partnerId } = content.params;
+      return `/quotations${bookId ? `/${bookId}${partnerId ? `/${partnerId}` : ""}` : ""}`;
+    }
     case "sermons":
       return "/sermons";
     case "sermon":
@@ -501,6 +515,12 @@ function num(s: string | undefined): number | null {
   if (s == null || s === "") return null;
   const n = Number(s);
   return Number.isInteger(n) ? n : null;
+}
+
+/** A book of the Bible's id, or null for anything else. */
+function bookId(s: string | undefined): number | null {
+  const n = num(s);
+  return n != null && n >= 1 && n <= 66 ? n : null;
 }
 
 /** Reads a path (and optional query string) back as a content request.
@@ -570,6 +590,12 @@ export function parseRoute(pathname: string, search = ""): ContentRequest | null
       return { kind: "guide", params: { lessonId: a ?? null } };
     case "harmony":
       return { kind: "harmony", params: {} };
+    case "quotations": {
+      // Two books only if they stand in different Testaments.
+      const book = bookId(a);
+      const partner = book != null ? bookId(b) : null;
+      return { kind: "quotations", params: { bookId: book, partnerId: partner != null && partner <= 39 !== book! <= 39 ? partner : null } };
+    }
     case "sermons": {
       const id = num(a);
       return id != null ? { kind: "sermon", params: { id } } : { kind: "sermons", params: {} };

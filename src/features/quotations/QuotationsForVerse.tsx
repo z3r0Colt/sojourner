@@ -1,9 +1,10 @@
 import { useBooks, usePassages } from "../../api/queries";
-import { formatRef, joinVerses, refKey } from "../../lib/passage";
+import { bookName, formatRef, refKey } from "../../lib/passage";
 import { refAttrs } from "../../lib/refAttr";
-import { openPassage, targetFor } from "../../workspace/openContent";
+import { openContent, openPassage, targetFor } from "../../workspace/openContent";
 import type { PassageRef } from "../../api/types";
 import { PassageRow } from "../reading/PassageRow";
+import { QuotedText } from "./QuotedText";
 import { quotationsFor, type Quotation } from "./quotations";
 
 /** The passages at the other end of a verse's quotations: what a verse of
@@ -29,23 +30,21 @@ export function QuotationsForVerse({ bookId, chapter, verse, testament }: { book
 
   return (
     <section aria-labelledby="quotations-heading" className="mb-2 border-b border-line pb-2">
-      <h3 id="quotations-heading" className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-ink-3">
-        {quotes ? "Quotes from" : "Quoted in"}
-      </h3>
+      <div className="flex items-baseline justify-between gap-2 px-2 pb-1 pt-1">
+        <h3 id="quotations-heading" className="text-xs font-semibold uppercase tracking-wide text-ink-3">
+          {quotes ? "Quotes from" : "Quoted in"}
+        </h3>
+        {/* A page opened from a study pane goes beside it, not over it. */}
+        <button type="button" className="text-xs text-accent hover:underline" onClick={(e) => openContent("quotations", { bookId }, { target: targetFor(e, "new") })}>
+          All {quotes ? "in" : "of"} {bookName(books, bookId)}
+        </button>
+      </div>
       <ul className="space-y-0.5">
-        {rows.map(({ passage, kjv }) => {
-          const text = joinVerses(byKey.get(refKey(passage))?.verses, passage.verse_start, passage.verse_end);
-          return (
-            <PassageRow key={refKey(passage)} passage={passage}>
-              {text ? (
-                <span className="mt-0.5 line-clamp-5 text-ink-2">{text}</span>
-              ) : (
-                data && <span className="mt-0.5 block text-ink-3">Not in the translation you are reading.</span>
-              )}
-              {kjv && <span className="mt-0.5 block text-xs text-ink-3">In the King James and its Greek text</span>}
-            </PassageRow>
-          );
-        })}
+        {rows.map(({ passage, kjv }) => (
+          <PassageRow key={refKey(passage)} passage={passage}>
+            <QuotedText passage={passage} text={byKey.get(refKey(passage))} loaded={data != null} kjv={kjv} clamp />
+          </PassageRow>
+        ))}
       </ul>
       {also.length > 0 && (
         <p className="px-2 pt-1 text-xs text-ink-3">

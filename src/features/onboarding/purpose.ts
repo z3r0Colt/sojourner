@@ -4,7 +4,7 @@ import { ALL_ROUTES } from "../../layout/nav";
  * What a reader came for, and what the app shows them first because of it.
  *
  * Sojourner serves four kinds of people -- the reader, the student, the
- * preacher, the head of a household -- and shown whole it puts 21 pages in
+ * preacher, the head of a household -- and shown whole it puts 22 pages in
  * front of each of them. A new install is asked once ("What brings you
  * here?", Welcome.tsx) and the answer chooses the sidebar's pages and where
  * the app starts. Nothing is taken away: the rest waits under the sidebar's
@@ -40,7 +40,7 @@ export function isPurpose(v: unknown): v is Purpose {
 export const ALWAYS_SHOWN: readonly string[] = ["/today", "/"];
 
 const READING = ["/today", "/", "/notes", "/highlights", "/plans", "/prayer", "/memory"];
-const STUDYING = [...READING, "/harmony", "/lexicon", "/dictionary", "/encyclopedia", "/factbook", "/westminster", "/timeline", "/atlas", "/resources", "/guide"];
+const STUDYING = [...READING, "/harmony", "/quotations", "/lexicon", "/dictionary", "/encyclopedia", "/factbook", "/westminster", "/timeline", "/atlas", "/resources", "/guide"];
 const PREACHING = [...STUDYING, "/sermons", "/illustrations"];
 const FAMILY = [...READING, "/family", "/psalter", "/guide", "/westminster"];
 

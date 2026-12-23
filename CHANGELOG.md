@@ -13,6 +13,10 @@ commit history; each release's installers and their checksums are on the
   with its words in the translation you are reading. There are 304 quotations,
   taken from the Berean Standard Bible's footnotes. Allusions are not counted
   among them.
+- A new page, **Quotations** (in the sidebar under Scripture), draws the books
+  of the Bible as a ring with a ribbon between each two that share quotations.
+  Choose a book or a ribbon and every quotation is listed, the Old Testament
+  passage beside the New.
 
 ## 0.5.0 (2026-11-12)
 

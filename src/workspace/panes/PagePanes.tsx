@@ -5,6 +5,7 @@ import { PrayerView } from "../../features/prayer/PrayerView";
 import { MemoryHubView } from "../../features/memory/MemoryHubView";
 import { ReadingPlansView } from "../../features/plans/ReadingPlansView";
 import { HarmonyView } from "../../features/harmony/HarmonyView";
+import { QuotationsView } from "../../features/quotations/QuotationsView";
 import { ResourceLibraryView } from "../../features/resources/ResourceLibraryView";
 import { TodayView } from "../../features/today/TodayView";
 import { FamilyWorshipView } from "../../features/family/FamilyWorshipView";
@@ -67,6 +68,14 @@ export function HarmonyPane() {
   return (
     <PageScroll>
       <HarmonyView />
+    </PageScroll>
+  );
+}
+
+export function QuotationsPane() {
+  return (
+    <PageScroll>
+      <QuotationsView />
     </PageScroll>
   );
 }

@@ -19,7 +19,7 @@ vi.mock("../../api/queries", () => ({
     return { data, byKey: new Map(data.map((p) => [refKey(p.ref), p])) };
   },
 }));
-vi.mock("../../workspace/openContent", () => ({ openPassage: (...args: unknown[]) => openPassage(...args), targetFor: () => "here" }));
+vi.mock("../../workspace/openContent", () => ({ openContent: vi.fn(), openPassage: (...args: unknown[]) => openPassage(...args), targetFor: () => "here" }));
 vi.mock("../sermons/StudyActions", () => ({ SendToSermonButton: () => null }));
 
 const { QuotationsForVerse } = await import("./QuotationsForVerse");

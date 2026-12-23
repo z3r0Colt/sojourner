@@ -56,6 +56,19 @@ describe("the Psalter's routes", () => {
   });
 });
 
+describe("the Quotations page's routes", () => {
+  it("read back what they write", () => {
+    for (const params of [{ bookId: null, partnerId: null }, { bookId: 19, partnerId: null }, { bookId: 19, partnerId: 58 }, { bookId: 58, partnerId: 19 }]) {
+      expect(parseRoute(routeFor({ kind: "quotations", params }))).toEqual({ kind: "quotations", params });
+    }
+  });
+
+  it("drop a book the Bible has not, and a pair from one Testament", () => {
+    expect(parseRoute("/quotations/67")).toEqual({ kind: "quotations", params: { bookId: null, partnerId: null } });
+    expect(parseRoute("/quotations/19/23")).toEqual({ kind: "quotations", params: { bookId: 19, partnerId: null } });
+  });
+});
+
 describe("the pane-kind registry", () => {
   it("describes every kind the workspace knows, and only those", () => {
     expect(Object.keys(PANE_KINDS).sort()).toEqual([...PANE_KIND_LIST].sort());
