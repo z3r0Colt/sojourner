@@ -93,11 +93,16 @@ const BEGINS = {
   "1Pet.1.25": 24, "1Pet.3.12": 10,
 };
 
-/** Quotations the BSB has no note of their own for. */
-const ALSO_QUOTED = [
+/** Quotations the BSB does not mark as such, by the verse they come after or
+ * stand in. `kjv` is one its text leaves out and the King James has, with
+ * the Greek text behind it: a reader of the King James sees a quotation
+ * there, so it is counted, and labelled. */
+const ALSO_QUOTED = {
   // The note on Hebrews 4:3 says "also in verse 5".
-  { at: "Heb.4.5", from: ["Ps.95.11"] },
-];
+  "Heb.4.5": { at: "Heb.4.5", from: ["Ps.95.11"] },
+  "Matt.27.35": { at: "Matt.27.35", from: ["Ps.22.18"], kjv: true },
+  "Mark.15.27": { at: "Mark.15.28", from: ["Isa.53.12"], kjv: true },
+};
 
 const oldNames = BOOKS.filter((b) => b.old).map((b) => b.name).join("|");
 const VERSES = String.raw`\d+(?:–\d+)?`;
@@ -117,6 +122,15 @@ function references(text) {
     }
   }
   return found;
+}
+
+/** The words of a verse in the King James, or nothing if it has no such verse. */
+function kingJames(ref) {
+  const [osis, chapter, verse] = ref.split(".");
+  const xml = readFileSync(join(ROOT, "bibles", "King James Version (1769).xml"), "utf8");
+  const inside = (text, tag, attribute, n) => new RegExp(`<${tag}[^>]*${attribute}="${n}"[^>]*>([\\s\\S]*?)</${tag}>`).exec(text)?.[1] ?? "";
+  const book = inside(xml, "BIBLEBOOK", "bnumber", BOOKS.findIndex((b) => b.osis === osis) + 1);
+  return inside(inside(book, "CHAPTER", "cnumber", chapter), "VERS", "vnumber", verse);
 }
 
 /** Splits a note into what it says the verse quotes and what it only adds
@@ -160,7 +174,7 @@ export function buildQuotations() {
     const here = `${book.osis}.${chapter}.${verse}`;
     for (const [, note] of text.matchAll(/\\f \+ \\fr \S+ \\ft (.*?)\\f\*/gs)) {
       const { from, also, lxx } = readNote(note);
-      if (from.length + also.length === 0) continue;
+      if (from.length + also.length === 0 || ALSO_QUOTED[here]?.kjv) continue;
       const key = [`${here} ${from[0]}`, here].find((k) => k in NOT_QUOTED);
       if (from.length > 0 && key) {
         unused.delete(key);
@@ -182,11 +196,14 @@ export function buildQuotations() {
         ...(lxx && { lxx }),
       });
     }
-    quotations.push(...ALSO_QUOTED.filter((q) => q.at === here));
+    if (here in ALSO_QUOTED) quotations.push(ALSO_QUOTED[here]);
   }
 
   if (unused.size > 0) throw new Error(`no such note: ${[...unused].join(", ")}`);
-  for (const ref of quotations.flatMap((q) => [q.at, ...q.from, ...(q.also ?? [])])) {
+  for (const { at } of quotations.filter((q) => q.kjv)) {
+    if (!/fulfilled/.test(kingJames(at))) throw new Error(`not in the King James: ${at}`);
+  }
+  for (const ref of quotations.flatMap((q) => [...(q.kjv ? [] : [q.at]), ...q.from, ...(q.also ?? [])])) {
     const [osis, chapter, range] = ref.split(".");
     const [first, last = first] = range.split("-").map(Number);
     if (last < first) throw new Error(`backwards: ${ref}`);

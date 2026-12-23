@@ -36,4 +36,9 @@ describe("quotations.json", () => {
     expect(quotations.some((q) => q.at.startsWith("Rev.1."))).toBe(false);
     expect(setAside.some(([at]) => at === "Rev.1.13")).toBe(true);
   });
+
+  it("marks the two the King James has and the BSB's text leaves out", () => {
+    const { quotations } = buildQuotations();
+    expect(quotations.filter((q) => q.kjv).map((q) => q.at)).toEqual(["Matt.27.35", "Mark.15.28"]);
+  });
 });

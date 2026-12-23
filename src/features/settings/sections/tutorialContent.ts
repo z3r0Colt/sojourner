@@ -298,6 +298,19 @@ const DESKTOP_TUTORIAL: TutorialCategory[] = [
         links: [{ label: "Today", to: "/today" }],
       },
       {
+        id: "quotations",
+        title: "Where the New Testament quotes the Old",
+        what: "The Cross references pane shows a verse's quotations first, with their words in the translation you are reading.",
+        steps: [
+          "Open Cross references from the study panes and select a verse.",
+          "On a verse of the Old Testament, Quoted in lists every place the New Testament quotes it. Try Psalm 110:1.",
+          "On a verse of the New, Quotes from lists the passages it quotes. Try Hebrews 1:5.",
+          "Click a passage to open it; [Ctrl]+click opens it in a new pane.",
+          "Only quotations are listed. A verse that echoes another without quoting it, as Revelation does on nearly every page, is found among the cross references below.",
+        ],
+        links: [{ label: "Bible", to: "/" }],
+      },
+      {
         id: "preview",
         title: "Preview a reference",
         what: "Resting on any Scripture reference shows the passage in a small card.",

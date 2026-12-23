@@ -18,6 +18,9 @@ export interface Quotation {
   also: PassageRef[];
   /** The BSB points to the Septuagint for this one. */
   lxx: boolean;
+  /** The King James and the Greek text behind it have this one; many
+   * modern translations leave it out or bracket it. Label it where shown. */
+  kjv: boolean;
 }
 
 /** The app's `osis_code`s in order, so that a book's id is its place + 1. */
@@ -33,11 +36,12 @@ function parse(text: string): PassageRef {
   return { book_id: OSIS.indexOf(osis) + 1, chapter: Number(chapter), verse_start: first, verse_end: last };
 }
 
-export const QUOTATIONS: readonly Quotation[] = (rows as { at: string; from: string[]; also?: string[]; lxx?: boolean }[]).map((row) => ({
+export const QUOTATIONS: readonly Quotation[] = (rows as { at: string; from: string[]; also?: string[]; lxx?: boolean; kjv?: boolean }[]).map((row) => ({
   at: parse(row.at),
   from: row.from.map(parse),
   also: (row.also ?? []).map(parse),
   lxx: row.lxx ?? false,
+  kjv: row.kjv ?? false,
 }));
 
 const holds = (ref: PassageRef, bookId: number, chapter: number, verse: number) =>

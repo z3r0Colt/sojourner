@@ -7,7 +7,12 @@ commit history; each release's installers and their checksums are on the
 
 ## Unreleased
 
-Nothing yet.
+- The Cross references pane now shows where the New Testament quotes the Old.
+  Select a verse of the Old Testament and **Quoted in** lists every place that
+  quotes it; select one of the New and **Quotes from** lists its sources, each
+  with its words in the translation you are reading. There are 304 quotations,
+  taken from the Berean Standard Bible's footnotes. Allusions are not counted
+  among them.
 
 ## 0.5.0 (2026-11-12)
 
