@@ -55,6 +55,7 @@ The rest of `tools/` is the same kind of one-time work, each script's header say
 | `extract-harmony.mjs` | `reference/harmony/robertson.json` | A. T. Robertson's *Harmony of the Gospels* (1922), Project Gutenberg |
 | `extract-townsend-chronological.mjs`, `extract-townsend-nt.mjs`, `build-chronological-year.mjs` | `reference/reading_plans/chronological_year.json` | George Townsend's chronological arrangements (1821, 1826), divided into 365 days |
 | `build-psalms-and-wisdom.mjs` | `reference/reading_plans/psalms_wisdom.json` | the app's own 150-day shape; no printed source |
+| `build-quotations.mjs` | `src/features/quotations/quotations.json` | the Berean Standard Bible's own footnotes, in `bibles/usfm/BSB`; what counts as a quotation is in the script's header |
 | `build-psalter.mjs` (`npm run build:psalter`) | `reference/psalter/scottish_metrical_1650.json` | two scans of the 1650 Scottish Metrical Psalter, lineated by metre with `psalter-syllables.mjs` and the syllable lexicon below, and checked against the Free Church of Scotland's plain-text Psalter; see `reference/psalter/SOURCES.md` |
 | `psalter-lexicon.mjs` | `reference/psalter/syllables.json` | the Moby Hyphenation List (public domain) and the CMU Pronouncing Dictionary's syllable counts (BSD); see `reference/psalter/SOURCES.md` |
 | `fetch-psalm-tunes.mjs` (`npm run fetch:tunes`), `import-psalm-tunes.mjs` (`npm run import:tunes`) | `reference/psalter/tunes.json` | the Open Hymnal Project's public-domain scores, and tune files you hold yourself |

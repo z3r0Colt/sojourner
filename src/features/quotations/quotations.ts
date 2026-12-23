@@ -1,0 +1,50 @@
+import type { PassageRef } from "../../api/types";
+import rows from "./quotations.json";
+
+/**
+ * Where the New Testament quotes the Old. The list is built from the Berean
+ * Standard Bible's footnotes by tools/build-quotations.mjs, which says what
+ * counts as a quotation. Allusions are not in it, so a book like Revelation,
+ * which seldom quotes and alludes everywhere, shows far fewer ties here than
+ * it has: say so wherever these are counted.
+ */
+export interface Quotation {
+  /** The verses in the New Testament. */
+  at: PassageRef;
+  /** The passages quoted: more than one where they share the words, as the
+   * commandments do in Exodus and Deuteronomy. */
+  from: PassageRef[];
+  /** Passages the BSB adds as like it, not as quoted. */
+  also: PassageRef[];
+  /** The BSB points to the Septuagint for this one. */
+  lxx: boolean;
+}
+
+/** The app's `osis_code`s in order, so that a book's id is its place + 1. */
+const OSIS =
+  "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev".split(
+    " ",
+  );
+
+/** "Rom.3.10-12" as a passage. */
+function parse(text: string): PassageRef {
+  const [osis, chapter, verses] = text.split(".");
+  const [first, last = first] = verses.split("-").map(Number);
+  return { book_id: OSIS.indexOf(osis) + 1, chapter: Number(chapter), verse_start: first, verse_end: last };
+}
+
+export const QUOTATIONS: readonly Quotation[] = (rows as { at: string; from: string[]; also?: string[]; lxx?: boolean }[]).map((row) => ({
+  at: parse(row.at),
+  from: row.from.map(parse),
+  also: (row.also ?? []).map(parse),
+  lxx: row.lxx ?? false,
+}));
+
+const holds = (ref: PassageRef, bookId: number, chapter: number, verse: number) =>
+  ref.book_id === bookId && ref.chapter === chapter && ref.verse_start <= verse && verse <= ref.verse_end;
+
+/** The quotations a verse is part of, from either side: those it makes, for
+ * a verse of the New Testament, and those made of it, for one of the Old. */
+export function quotationsFor(bookId: number, chapter: number, verse: number): Quotation[] {
+  return QUOTATIONS.filter((q) => [q.at, ...q.from].some((ref) => holds(ref, bookId, chapter, verse)));
+}
