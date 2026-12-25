@@ -13,6 +13,8 @@ vi.mock("../../api/queries", () => ({
     const data = refs.map((ref) => ({ ref, verses: [{ verse: ref.verse_start, text: `words of ${refKey(ref)}` }] })) as unknown as Passage[];
     return { data, byKey: new Map(data.map((p) => [refKey(p.ref), p])) };
   },
+  useTranslations: () => ({ data: [] }),
+  usePassagesIn: () => ({ data: undefined, byKey: new Map() }),
 }));
 vi.mock("../sermons/StudyActions", () => ({ SendToSermonButton: () => null }));
 
@@ -65,6 +67,15 @@ describe("the Quotations page", () => {
     expect(text()).not.toContain("words of 40:22:44:44");
     press(button("Book 58"));
     expect(params()).toEqual({ bookId: 19, partnerId: null });
+  });
+
+  it("offers the Greek for as many as follow the Septuagint", () => {
+    press(button("Book 58"));
+    press(button("Book 24"));
+    const compare = host.querySelectorAll("ol [aria-expanded]");
+    expect(compare).toHaveLength(1);
+    press(compare[0]);
+    expect(text()).toContain("Book 24 38:31-34");
   });
 
   it("answers the ring: a book, a ribbon, and the same book again to let go", () => {

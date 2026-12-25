@@ -1,5 +1,7 @@
 import type { PassageRef } from "../../api/types";
+import { refKey } from "../../lib/passage";
 import rows from "./quotations.json";
+import greek from "./septuagint.json";
 
 /**
  * Where the New Testament quotes the Old. The list is built from the Berean
@@ -46,6 +48,20 @@ export const QUOTATIONS: readonly Quotation[] = (rows as { at: string; from: str
 
 const holds = (ref: PassageRef, bookId: number, chapter: number, verse: number) =>
   ref.book_id === bookId && ref.chapter === chapter && ref.verse_start <= verse && verse <= ref.verse_end;
+
+export interface SeptuagintPassage {
+  text: string;
+  /** Its place in the Septuagint, where that is numbered otherwise. */
+  at: PassageRef | null;
+}
+
+const SEPTUAGINT: ReadonlyMap<string, SeptuagintPassage> = new Map(
+  Object.entries(greek as Record<string, { at?: string; text: string }>).map(([ref, p]) => [refKey(parse(ref)), { text: p.text, at: p.at ? parse(p.at) : null }]),
+);
+
+/** The Greek Old Testament's words for a passage quoted: only for those of a
+ * quotation marked `lxx` (tools/build-septuagint.mjs). */
+export const septuagintFor = (ref: PassageRef): SeptuagintPassage | null => SEPTUAGINT.get(refKey(ref)) ?? null;
 
 /** The quotations a verse is part of, from either side: those it makes, for
  * a verse of the New Testament, and those made of it, for one of the Old. */

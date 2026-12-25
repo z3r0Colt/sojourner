@@ -8,6 +8,7 @@ import { bookName, refKey } from "../../lib/passage";
 import { openContent } from "../../workspace/openContent";
 import { usePane, usePaneParams } from "../../workspace/PaneContext";
 import { PassageRow } from "../reading/PassageRow";
+import { GreekComparison } from "./GreekComparison";
 import { between, QuotationRing } from "./QuotationRing";
 import { isOld, partnersOf, quotationsOf, RING_BOOKS, type BookCount } from "./quotationRing";
 import { QuotedText } from "./QuotedText";
@@ -206,6 +207,11 @@ function Passages({ bookId, partnerId, sideBySide }: { bookId: number; partnerId
                 <QuotedText passage={q.at} text={byKey.get(refKey(q.at))} loaded={data != null} kjv={q.kjv} />
               </PassageRow>
             </ul>
+            {q.lxx && (
+              <div className={sideBySide ? "col-span-2" : ""}>
+                <GreekComparison quotation={q} sideBySide={sideBySide} />
+              </div>
+            )}
           </li>
         ))}
       </ol>

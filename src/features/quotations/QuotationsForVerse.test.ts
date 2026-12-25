@@ -6,7 +6,7 @@ import { refKey } from "../../lib/passage";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const NAMES: Record<number, string> = { 2: "Exodus", 4: "Numbers", 19: "Psalms", 23: "Isaiah", 40: "Matthew", 41: "Mark", 42: "Luke", 43: "John" };
+const NAMES: Record<number, string> = { 2: "Exodus", 4: "Numbers", 19: "Psalms", 23: "Isaiah", 40: "Matthew", 41: "Mark", 42: "Luke", 43: "John", 58: "Hebrews" };
 const BOOKS = Object.entries(NAMES).map(([id, name]) => ({ id: Number(id), name })) as unknown as Book[];
 /** Verses the stand-in translation lacks, as the BSB lacks Mark 15:28. */
 let missing: string[] = [];
@@ -18,6 +18,8 @@ vi.mock("../../api/queries", () => ({
     const data = refs.map((ref) => ({ ref, verses: missing.includes(refKey(ref)) ? [] : [{ verse: ref.verse_start, text: `words of ${refKey(ref)}` }] })) as unknown as Passage[];
     return { data, byKey: new Map(data.map((p) => [refKey(p.ref), p])) };
   },
+  useTranslations: () => ({ data: [] }),
+  usePassagesIn: () => ({ data: undefined, byKey: new Map() }),
 }));
 vi.mock("../../workspace/openContent", () => ({ openContent: vi.fn(), openPassage: (...args: unknown[]) => openPassage(...args), targetFor: () => "here" }));
 vi.mock("../sermons/StudyActions", () => ({ SendToSermonButton: () => null }));
@@ -70,6 +72,13 @@ describe("the quotations of a verse", () => {
     const text = show(23, 53, 12);
     expect(text).toContain("Mark 15:28Not in the translation you are reading.In the King James");
     expect(text).toContain("Luke 22:37");
+  });
+
+  it("offers the Greek under a quotation from the Septuagint, and under no other", () => {
+    show(58, 10, 5);
+    expect(host.querySelector("[aria-expanded]")?.textContent).toBe("Compare the Greek");
+    show(43, 19, 36);
+    expect(host.querySelector("[aria-expanded]")).toBeNull();
   });
 
   it("draws nothing for a verse with no quotation", () => {

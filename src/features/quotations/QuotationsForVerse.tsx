@@ -1,17 +1,17 @@
+import { Fragment } from "react";
 import { useBooks, usePassages } from "../../api/queries";
 import { bookName, formatRef, refKey } from "../../lib/passage";
 import { refAttrs } from "../../lib/refAttr";
 import { openContent, openPassage, targetFor } from "../../workspace/openContent";
 import type { PassageRef } from "../../api/types";
 import { PassageRow } from "../reading/PassageRow";
+import { GreekComparison } from "./GreekComparison";
 import { QuotedText } from "./QuotedText";
 import { quotationsFor, type Quotation } from "./quotations";
 
 /** The passages at the other end of a verse's quotations: what a verse of
  * the New Testament quotes, or where one of the Old is quoted. */
-function rowsFor(quotations: Quotation[], quotes: boolean): { passage: PassageRef; kjv: boolean }[] {
-  return quotations.flatMap((q) => (quotes ? q.from : [q.at]).map((passage) => ({ passage, kjv: q.kjv })));
-}
+const passagesOf = (q: Quotation, quotes: boolean): PassageRef[] => (quotes ? q.from : [q.at]);
 
 /**
  * The quotations a verse makes ("Quotes from") or that are made of it
@@ -23,10 +23,9 @@ export function QuotationsForVerse({ bookId, chapter, verse, testament }: { book
   const { data: books } = useBooks();
   const quotations = quotationsFor(bookId, chapter, verse);
   const quotes = testament === "NT";
-  const rows = rowsFor(quotations, quotes);
   const also = quotes ? quotations.flatMap((q) => q.also) : [];
-  const { data, byKey } = usePassages(rows.map((r) => r.passage));
-  if (rows.length === 0) return null;
+  const { data, byKey } = usePassages(quotations.flatMap((q) => passagesOf(q, quotes)));
+  if (quotations.length === 0) return null;
 
   return (
     <section aria-labelledby="quotations-heading" className="mb-2 border-b border-line pb-2">
@@ -40,10 +39,19 @@ export function QuotationsForVerse({ bookId, chapter, verse, testament }: { book
         </button>
       </div>
       <ul className="space-y-0.5">
-        {rows.map(({ passage, kjv }) => (
-          <PassageRow key={refKey(passage)} passage={passage}>
-            <QuotedText passage={passage} text={byKey.get(refKey(passage))} loaded={data != null} kjv={kjv} clamp />
-          </PassageRow>
+        {quotations.map((q) => (
+          <Fragment key={[q.at, ...q.from].map(refKey).join("|")}>
+            {passagesOf(q, quotes).map((passage) => (
+              <PassageRow key={refKey(passage)} passage={passage}>
+                <QuotedText passage={passage} text={byKey.get(refKey(passage))} loaded={data != null} kjv={q.kjv} clamp />
+              </PassageRow>
+            ))}
+            {q.lxx && (
+              <li>
+                <GreekComparison quotation={q} />
+              </li>
+            )}
+          </Fragment>
         ))}
       </ul>
       {also.length > 0 && (
