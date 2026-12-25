@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
 import { cx } from "../../components/ui/classes";
-import { isOld, layoutRing, RING_BOOKS, type Span } from "./quotationRing";
+import { isOld, layoutRing, TIES, type Span } from "./quotationRing";
+import type { TieKind } from "./quotations";
 
 const THICKNESS = 12;
 /** Room outside the circle for the books' short names. */
 const NAMES = 34;
+/** From the circle to its names, which stand closest together there. */
+const NAME_GAP = 6;
 /** The least height a name can be read in beside its neighbours. */
 const NAME_PX = 10;
 
@@ -23,11 +26,13 @@ function ribbon(a: Span, b: Span, r: number): string {
 }
 
 /**
- * The books as a ring, with a ribbon for each pair that share quotations.
+ * The books as a ring, with a ribbon for each pair that share quotations, or
+ * allusions.
  * For the eye and the pointer only: the list of books beside it says and does
  * the same for a keyboard, a screen reader, or a thumb too wide for Haggai.
  */
 export function QuotationRing({
+  kind,
   size,
   selected,
   partner,
@@ -35,6 +40,7 @@ export function QuotationRing({
   shortNameOf,
   onPick,
 }: {
+  kind: TieKind;
   size: number;
   selected: number | null;
   partner: number | null;
@@ -44,7 +50,7 @@ export function QuotationRing({
 }) {
   const outer = size / 2 - NAMES;
   const inner = outer - THICKNESS;
-  const { arcs, ribbons } = useMemo(() => layoutRing(outer), [outer]);
+  const { arcs, ribbons } = useMemo(() => layoutRing(TIES[kind], outer), [kind, outer]);
   const [hover, setHover] = useState<{ book: number; partner: number | null; count: number } | null>(null);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
 
@@ -97,14 +103,14 @@ export function QuotationRing({
           const left = middle > Math.PI;
           const dim = book != null && !shown.has(arc.bookId);
           // On a very small ring, a name with no room waits until its book is lit.
-          const named = shown.has(arc.bookId) || (arc.slot.end - arc.slot.start) * (outer + NAMES / 2) >= NAME_PX;
+          const named = shown.has(arc.bookId) || (arc.slot.end - arc.slot.start) * (outer + NAME_GAP) >= NAME_PX;
           return (
             <g
               key={arc.bookId}
               data-book={arc.bookId}
               className="cursor-pointer"
               onPointerEnter={(e) =>
-                e.pointerType !== "touch" && setHover({ book: arc.bookId, partner: null, count: RING_BOOKS.find((b) => b.bookId === arc.bookId)!.count })
+                e.pointerType !== "touch" && setHover({ book: arc.bookId, partner: null, count: TIES[kind].books.find((b) => b.bookId === arc.bookId)!.count })
               }
               onClick={() => onPick(arc.bookId, null)}
             >
@@ -112,7 +118,7 @@ export function QuotationRing({
               <path d={band(arc, inner, outer)} fill={hue(arc.bookId)} fillOpacity={dim ? 0.3 : 1} />
               {named && (
                 <text
-                  transform={`translate(${point(middle, outer + 6)}) rotate(${n((middle * 180) / Math.PI + (left ? 90 : -90))})`}
+                  transform={`translate(${point(middle, outer + NAME_GAP)}) rotate(${n((middle * 180) / Math.PI + (left ? 90 : -90))})`}
                   textAnchor={left ? "end" : "start"}
                   dominantBaseline="central"
                   fontSize={11}
@@ -130,13 +136,16 @@ export function QuotationRing({
           className="pointer-events-none absolute z-10 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs leading-snug text-bg shadow-lg"
           style={{ left: pointer.x, top: pointer.y + 18, transform: pointer.x > size / 2 ? "translateX(-100%)" : undefined }}
         >
-          <span className="font-semibold">{hover.count}</span> {hover.count === 1 ? "quotation" : "quotations"}{" "}
-          {hover.partner == null ? `${isOld(hover.book) ? "of" : "in"} ${nameOf(hover.book)}` : `of ${between(hover.book, hover.partner, nameOf)}`}
+          <span className="font-semibold">{hover.count}</span> {hover.count === 1 ? kind.slice(0, -1) : kind}{" "}
+          {hover.partner == null ? `${isOld(hover.book) ? toOld(kind) : "in"} ${nameOf(hover.book)}` : `${toOld(kind)} ${between(hover.book, hover.partner, nameOf)}`}
         </div>
       )}
     </div>
   );
 }
+
+/** A quotation of the Psalms, but an allusion to them. */
+export const toOld = (kind: TieKind) => (kind === "allusions" ? "to" : "of");
 
 /** "Psalms in Hebrews", whichever of the two was chosen. */
 export function between(a: number, b: number, nameOf: (bookId: number) => string): string {

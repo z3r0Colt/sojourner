@@ -1,43 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { QUOTATIONS } from "./quotations";
-import { isOld, layoutRing, PAIRS, partnersOf, quotationsOf, RING_BOOKS } from "./quotationRing";
+import { ALLUSIONS, QUOTATIONS, type TieKind } from "./quotations";
+import { isOld, layoutRing, TIES } from "./quotationRing";
 
 const PSALMS = 19;
 const HEBREWS = 58;
 const REVELATION = 66;
 
-describe("the books' counts", () => {
-  it("count each quotation once for a book, from either side", () => {
-    const count = (id: number) => RING_BOOKS.find((b) => b.bookId === id)?.count;
-    expect(count(PSALMS)).toBe(QUOTATIONS.filter((q) => q.from.some((r) => r.book_id === PSALMS)).length);
-    expect(count(REVELATION)).toBe(4);
-    const inTheNew = RING_BOOKS.filter((b) => !isOld(b.bookId)).reduce((sum, b) => sum + b.count, 0);
-    expect(inTheNew).toBe(QUOTATIONS.length);
+for (const [kind, all] of [["quotations", QUOTATIONS], ["allusions", ALLUSIONS]] as const) describe(`the books' ${kind}`, () => {
+  const { books, of, pairs, partnersOf } = TIES[kind];
+
+  it("are counted once for a book, from either side", () => {
+    const count = (id: number) => books.find((b) => b.bookId === id)?.count;
+    expect(count(PSALMS)).toBe(all.filter((q) => q.from.some((r) => r.book_id === PSALMS)).length);
+    expect(count(REVELATION)).toBe(all.filter((q) => q.at.book_id === REVELATION).length);
+    const inTheNew = books.filter((b) => !isOld(b.bookId)).reduce((sum, b) => sum + b.count, 0);
+    expect(inTheNew).toBe(all.length);
   });
 
-  it("agree with the quotations listed for a pair", () => {
-    for (const p of PAIRS) {
-      expect(quotationsOf(p.ot, p.nt)).toHaveLength(p.count);
-      expect(quotationsOf(p.nt, p.ot)).toHaveLength(p.count);
+  it("agree with those listed for a pair", () => {
+    for (const p of pairs) {
+      expect(of(p.ot, p.nt)).toHaveLength(p.count);
+      expect(of(p.nt, p.ot)).toHaveLength(p.count);
     }
-    expect(partnersOf(HEBREWS).find((b) => b.bookId === PSALMS)?.count).toBe(quotationsOf(PSALMS, HEBREWS).length);
+    expect(partnersOf(HEBREWS).find((b) => b.bookId === PSALMS)?.count).toBe(of(PSALMS, HEBREWS).length);
   });
 
-  it("list a book's quotations in the order of its own verses", () => {
-    const psalms = quotationsOf(PSALMS).map((q) => Math.min(...q.from.filter((r) => r.book_id === PSALMS).map((r) => r.chapter)));
+  it("are listed in the order of its own verses", () => {
+    const psalms = of(PSALMS).map((q) => Math.min(...q.from.filter((r) => r.book_id === PSALMS).map((r) => r.chapter)));
     expect(psalms).toEqual([...psalms].sort((a, b) => a - b));
   });
 
-  it("have nothing for a book that neither quotes nor is quoted", () => {
-    expect(quotationsOf(8)).toEqual([]);
-    expect(RING_BOOKS.some((b) => b.bookId === 8)).toBe(false);
+  it("have nothing for a book with none", () => {
+    expect(of(8)).toEqual([]);
+    expect(books.some((b) => b.bookId === 8)).toBe(false);
   });
 });
 
-describe("the ring", () => {
+for (const kind of ["quotations", "allusions"] satisfies TieKind[]) describe(`the ring of ${kind}`, () => {
+  const { books } = TIES[kind];
   // The least drawn, a narrow pane's, a phone's, and a desk's.
   for (const radius of [66, 109, 137, 236]) {
-    const { arcs, ribbons } = layoutRing(radius);
+    const { arcs, ribbons } = layoutRing(TIES[kind], radius);
 
     it(`never gives the names all the room (${radius}px)`, () => {
       const psalms = arcs.find((a) => a.bookId === PSALMS)!;
@@ -45,9 +48,10 @@ describe("the ring", () => {
     });
 
     it(`gives every book room for its name, and none another's (${radius}px)`, () => {
-      expect(arcs.map((a) => a.bookId)).toEqual(RING_BOOKS.map((b) => b.bookId));
+      expect(arcs.map((a) => a.bookId)).toEqual(books.map((b) => b.bookId));
       arcs.forEach((a, i) => {
-        expect((a.slot.end - a.slot.start) * radius).toBeGreaterThan(Math.min(12.9, radius * 0.087));
+        // More books are alluded to than quoted, so on a small ring each has less.
+        expect((a.slot.end - a.slot.start) * radius).toBeGreaterThan(Math.min(12.9, radius * (kind === "allusions" ? 0.068 : 0.087)));
         expect(a.start).toBeGreaterThanOrEqual(a.slot.start);
         expect(a.end).toBeLessThanOrEqual(a.slot.end);
         if (i > 0) expect(a.slot.start).toBeGreaterThanOrEqual(arcs[i - 1].slot.end - 1e-9);

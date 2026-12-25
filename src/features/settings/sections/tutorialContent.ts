@@ -308,7 +308,7 @@ const DESKTOP_TUTORIAL: TutorialCategory[] = [
           "Click a passage to open it; [Ctrl]+click opens it in a new pane.",
           "Compare the Septuagint appears under a quotation that follows the Septuagint, the Old Testament in Greek. It marks the words the two Greek texts have alike and gives Brenton's English beneath. Try Hebrews 10:5.",
           "All of Psalms, at the head of the list, opens the Quotations page on that book.",
-          "Only quotations are listed. A verse that echoes another without quoting it, as Revelation does on nearly every page, is found among the cross references below.",
+          "Alludes to, and Alluded to in on a verse of the Old Testament, list where the words are taken up without being quoted, as Revelation does on nearly every page. Try Revelation 1:13. The list is Westcott and Hort's, of 1882, and where to draw the line is a matter of judgment.",
         ],
         links: [{ label: "Bible", to: "/" }],
       },
@@ -1151,6 +1151,7 @@ const DESKTOP_TUTORIAL: TutorialCategory[] = [
         what: "A ring of the books of the Bible, with a ribbon between each two where the New Testament book quotes the Old.",
         steps: [
           "Open Quotations in the sidebar. The wider a ribbon, the more quotations it stands for.",
+          "Allusions, at the head of the page, draws the ring for the places where the New Testament takes up the Old's words without quoting them. Choose Revelation there.",
           "Click a book, on the ring or in the list beside it, to light its ribbons and list every quotation, the Old Testament passage beside the verse that quotes it.",
           "Click a ribbon, or a second book in the list, for the quotations between those two alone.",
           "Compare the Septuagint, under a quotation that follows it, sets its Greek beside the New Testament's and marks the words they have alike, with Brenton's English beneath. The menu there changes the Greek edition.",

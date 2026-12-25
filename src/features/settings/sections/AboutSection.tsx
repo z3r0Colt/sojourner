@@ -413,6 +413,15 @@ export function AboutSection() {
           Gospels</i> (2020), whose stated terms permit reproduction with attribution. In both cases the event divisions and their references are reproduced,
           not the verse text those books set in parallel.
         </Source>
+        <Source name="Quotations and allusions">
+          The quotations are marked by the footnotes of the Berean Standard Bible, the allusions by B. F. Westcott and F. J. A. Hort's{" "}
+          <ExternalLink href="https://archive.org/details/newtestamentinor82west">New Testament in the Original Greek</ExternalLink> (1882). Public domain.
+        </Source>
+        <Source name="Cross references">
+          <ExternalLink href="https://www.openbible.info/labs/cross-references/">OpenBible.info</ExternalLink>, used under a{" "}
+          <ExternalLink href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</ExternalLink>{" "}
+          licence.
+        </Source>
         <Source name="Bible atlas — places and region extents">
           Geographic data, and the scholarly estimates of how far each region reached, © OpenBible.info, used under a{" "}
           <ExternalLink href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</ExternalLink>{" "}

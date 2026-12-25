@@ -21,15 +21,16 @@ vi.mock("../../api/queries", () => ({
   useTranslations: () => ({ data: [] }),
   usePassagesIn: () => ({ data: undefined, byKey: new Map() }),
 }));
-vi.mock("../../workspace/openContent", () => ({ openContent: vi.fn(), openPassage: (...args: unknown[]) => openPassage(...args), targetFor: () => "here" }));
+const openContent = vi.fn();
+vi.mock("../../workspace/openContent", () => ({ openContent: (...args: unknown[]) => openContent(...args), openPassage: (...args: unknown[]) => openPassage(...args), targetFor: () => "here" }));
 vi.mock("../sermons/StudyActions", () => ({ SendToSermonButton: () => null }));
 
 const { QuotationsForVerse } = await import("./QuotationsForVerse");
 
 let host: HTMLDivElement;
 let root: Root;
-const show = (bookId: number, chapter: number, verse: number) => {
-  act(() => root.render(createElement(QuotationsForVerse, { bookId, chapter, verse, testament: bookId < 40 ? "OT" : "NT" })));
+const show = (bookId: number, chapter: number, verse: number, kind?: "allusions") => {
+  act(() => root.render(createElement(QuotationsForVerse, { kind, bookId, chapter, verse, testament: bookId < 40 ? "OT" : "NT" })));
   return host.textContent ?? "";
 };
 
@@ -79,6 +80,16 @@ describe("the quotations of a verse", () => {
     expect(host.querySelector("[aria-expanded]")?.textContent).toBe("Compare the Septuagint");
     show(43, 19, 36);
     expect(host.querySelector("[aria-expanded]")).toBeNull();
+  });
+
+  it("shows allusions from either side, and opens the page on them", () => {
+    expect(show(42, 23, 49, "allusions")).toContain("Alludes to");
+    expect(host.textContent).toContain("Psalms 38:11");
+    const text = show(19, 22, 7, "allusions");
+    expect(text).toContain("Alluded to in");
+    expect(text).toContain("Matthew 27:39");
+    act(() => [...host.querySelectorAll("button")].find((b) => b.textContent === "All of Psalms")!.click());
+    expect(openContent).toHaveBeenCalledWith("quotations", { bookId: 19, allusions: true }, { target: "here" });
   });
 
   it("draws nothing for a verse with no quotation", () => {

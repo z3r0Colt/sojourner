@@ -224,6 +224,8 @@ export interface QuotationsParams {
   bookId: number | null;
   /** The book at the other end of the ribbon chosen, or all of them. */
   partnerId: number | null;
+  /** The allusions, in place of the quotations. */
+  allusions?: boolean;
 }
 
 export type PaneContent =

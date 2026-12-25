@@ -47,12 +47,14 @@ PHM Philemon Phlm|HEB Hebrews Heb|JAS James Jas|1PE 1_Peter 1Pet|2PE 2_Peter 2Pe
   .split(/[|\n]/)
   .map((row) => row.split(" "))
   .map(([usfm, name, osis], i) => ({ usfm, name: name.replaceAll("_", " "), osis, old: i < 39 }));
+/** The app's `osis_code`s, in the Bible's order. */
+export const bookCodes = () => BOOKS.map((b) => b.osis);
 const byUsfm = new Map(BOOKS.map((b) => [b.usfm, b]));
 const byName = new Map(BOOKS.map((b) => [b.name, b]));
 
 /** Notes that name a source outright, on verses that do not quote: the words
- * are taken up into the writer's own, or the event is retold. They wait for
- * the allusions. */
+ * are taken up into the writer's own, or the event is retold. They are among
+ * the allusions (build-allusions.mjs). */
 const NOT_QUOTED = {
   "Matt.27.43": "the mockers' own words, though the psalm's",
   "Luke.1.17": "Gabriel speaks in Malachi's words without citing him",
@@ -148,7 +150,7 @@ export function readNote(note) {
 }
 
 /** Each book's verses, as [osis, chapter, verse, raw text]. */
-function readBible() {
+export function readBible() {
   const verses = [];
   for (const file of readdirSync(BSB).filter((f) => f.endsWith(".usfm")).sort()) {
     const book = byUsfm.get(file.slice(3, 6));

@@ -1,14 +1,14 @@
 import type { PassageRef } from "../../api/types";
 import { refKey } from "../../lib/passage";
+import alluded from "./allusions.json";
 import rows from "./quotations.json";
 import greek from "./septuagint.json";
 
 /**
  * Where the New Testament quotes the Old. The list is built from the Berean
  * Standard Bible's footnotes by tools/build-quotations.mjs, which says what
- * counts as a quotation. Allusions are not in it, so a book like Revelation,
- * which seldom quotes and alludes everywhere, shows far fewer ties here than
- * it has: say so wherever these are counted.
+ * counts as a quotation. Allusions are apart, in ALLUSIONS below: a book like
+ * Revelation seldom quotes and alludes everywhere, so say which is counted.
  */
 export interface Quotation {
   /** The verses in the New Testament. */
@@ -46,6 +46,16 @@ export const QUOTATIONS: readonly Quotation[] = (rows as { at: string; from: str
   kjv: row.kjv ?? false,
 }));
 
+/** What the New Testament does with the Old's words. */
+export type TieKind = "quotations" | "allusions";
+
+/**
+ * Where the New Testament takes up the Old's words without quoting them, a
+ * verse to a row: Westcott and Hort's list of 1882, less what is in
+ * QUOTATIONS (tools/build-allusions.mjs, which says what else it leaves out).
+ */
+export const ALLUSIONS: readonly Quotation[] = alluded.map((row) => ({ at: parse(row.at), from: row.from.map(parse), also: [], lxx: false, kjv: false }));
+
 const holds = (ref: PassageRef, bookId: number, chapter: number, verse: number) =>
   ref.book_id === bookId && ref.chapter === chapter && ref.verse_start <= verse && verse <= ref.verse_end;
 
@@ -66,7 +76,8 @@ const SEPTUAGINT: ReadonlyMap<string, SeptuagintPassage> = new Map(
 export const septuagintFor = (ref: PassageRef): SeptuagintPassage | null => SEPTUAGINT.get(refKey(ref)) ?? null;
 
 /** The quotations a verse is part of, from either side: those it makes, for
- * a verse of the New Testament, and those made of it, for one of the Old. */
-export function quotationsFor(bookId: number, chapter: number, verse: number): Quotation[] {
-  return QUOTATIONS.filter((q) => [q.at, ...q.from].some((ref) => holds(ref, bookId, chapter, verse)));
+ * a verse of the New Testament, and those made of it, for one of the Old. Or
+ * its allusions, in the same way. */
+export function quotationsFor(bookId: number, chapter: number, verse: number, kind: TieKind = "quotations"): Quotation[] {
+  return (kind === "allusions" ? ALLUSIONS : QUOTATIONS).filter((q) => [q.at, ...q.from].some((ref) => holds(ref, bookId, chapter, verse)));
 }

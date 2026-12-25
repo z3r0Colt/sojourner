@@ -4,13 +4,15 @@ import { useBooks, usePassages } from "../../api/queries";
 import { Button } from "../../components/ui/Button";
 import { cx, sectionLabelClass } from "../../components/ui/classes";
 import { Page } from "../../components/ui/Page";
+import { Tabs } from "../../components/ui/Tabs";
 import { bookName, refKey } from "../../lib/passage";
 import { openContent } from "../../workspace/openContent";
 import { usePane, usePaneParams } from "../../workspace/PaneContext";
 import { PassageRow } from "../reading/PassageRow";
 import { GreekComparison } from "./GreekComparison";
-import { between, QuotationRing } from "./QuotationRing";
-import { isOld, partnersOf, quotationsOf, RING_BOOKS, type BookCount } from "./quotationRing";
+import { between, QuotationRing, toOld } from "./QuotationRing";
+import { isOld, TIES, type BookCount } from "./quotationRing";
+import { ALLUSIONS, QUOTATIONS, type TieKind } from "./quotations";
 import { QuotedText } from "./QuotedText";
 
 /** Pixels of pane at which the books stand beside the ring, not under it. */
@@ -24,14 +26,16 @@ const SMALLEST = 200;
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * Where the New Testament quotes the Old, book by book: a ring of the books
- * with a ribbon for each pair that share quotations, the same books as a
+ * Where the New Testament quotes the Old, or alludes to it, book by book: a ring of the books
+ * with a ribbon for each pair that share them, the same books as a
  * list, and under them the passages themselves, the Old beside the New.
  */
 export function QuotationsView() {
   const { id: paneId, width } = usePane();
-  const [{ bookId, partnerId }] = usePaneParams("quotations");
+  const [{ bookId, partnerId, allusions }] = usePaneParams("quotations");
   const { data: books } = useBooks();
+  const kind: TieKind = allusions ? "allusions" : "quotations";
+  const ties = TIES[kind];
   const top = useRef<HTMLDivElement>(null);
 
   const beside = width >= BESIDE;
@@ -41,8 +45,8 @@ export function QuotationsView() {
   const shortNameOf = (id: number) => books?.find((b) => b.id === id)?.short_name ?? "";
 
   // Through the pane's history, so Back returns to the ring as it was.
-  function pick(book: number | null, partner: number | null) {
-    openContent("quotations", { bookId: book, partnerId: partner }, { target: paneId });
+  function pick(book: number | null, partner: number | null, of = kind) {
+    openContent("quotations", { bookId: book, partnerId: partner, ...(of === "allusions" && { allusions: true }) }, { target: paneId });
     // The passages come in under the ring; from far down one list, start the next at its head.
     if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: "start" });
   }
@@ -50,27 +54,38 @@ export function QuotationsView() {
   const choose = (book: number, partner: number | null) => (book === bookId && partner === partnerId ? pick(null, null) : pick(book, partner));
 
   return (
-    <Page wide title="Quotations" lead="Where the New Testament quotes the Old. Choose a book, or a ribbon between two.">
+    <Page wide title="Quotations" lead={`Where the New Testament ${allusions ? "alludes to" : "quotes"} the Old. Choose a book, or a ribbon between two.`}>
+      <Tabs
+        className="mb-5"
+        items={[
+          { key: "quotations", label: "Quotations", count: QUOTATIONS.length },
+          { key: "allusions", label: "Allusions", count: ALLUSIONS.length },
+        ]}
+        value={kind}
+        // The same book in the other, where it has any; a pair seldom has both.
+        onChange={(to: TieKind) => pick(bookId, null, to)}
+      />
       <div className={cx(beside ? "flex items-start gap-8" : "space-y-5")}>
         {size >= SMALLEST && (
-          <QuotationRing size={size} selected={bookId} partner={partnerId} nameOf={nameOf} shortNameOf={shortNameOf} onPick={choose} />
+          <QuotationRing kind={kind} size={size} selected={bookId} partner={partnerId} nameOf={nameOf} shortNameOf={shortNameOf} onPick={choose} />
         )}
         <div ref={top} className="min-w-0 flex-1 scroll-mt-4 space-y-4">
           {bookId == null ? (
             <>
-              <BookList label="Old Testament, quoted" books={RING_BOOKS.filter((b) => isOld(b.bookId))} hue="bg-group-a" nameOf={nameOf} onPick={(id) => pick(id, null)} />
-              <BookList label="New Testament, quoting" books={RING_BOOKS.filter((b) => !isOld(b.bookId))} hue="bg-group-c" nameOf={nameOf} onPick={(id) => pick(id, null)} />
+              <BookList label={`Old Testament, ${allusions ? "alluded to" : "quoted"}`} books={ties.books.filter((b) => isOld(b.bookId))} hue="bg-group-a" nameOf={nameOf} onPick={(id) => pick(id, null)} />
+              <BookList label={`New Testament, ${allusions ? "alluding" : "quoting"}`} books={ties.books.filter((b) => !isOld(b.bookId))} hue="bg-group-c" nameOf={nameOf} onPick={(id) => pick(id, null)} />
             </>
           ) : (
-            <Chosen bookId={bookId} partnerId={partnerId} nameOf={nameOf} onPartner={(id) => pick(bookId, id)} onClear={() => pick(null, null)} />
+            <Chosen kind={kind} bookId={bookId} partnerId={partnerId} nameOf={nameOf} onPartner={(id) => pick(bookId, id)} onClear={() => pick(null, null)} />
           )}
           <p className="text-xs leading-relaxed text-ink-3">
-            These are quotations only, as the Berean Standard Bible's footnotes mark them. Allusions are not counted, so a book like Revelation, which seldom
-            quotes the Old Testament and echoes it on nearly every page, has far closer ties to it than are drawn here.
+            {allusions
+              ? "An allusion takes up the Old Testament's words or pictures without quoting them. These are from the list Westcott and Hort drew up in 1882, checked against today's cross references. Where to draw the line is a matter of judgment, so weigh each one for yourself."
+              : "These are quotations only, as the Berean Standard Bible's footnotes mark them. A book like Revelation seldom quotes the Old Testament and echoes it on nearly every page: see Allusions, above."}
           </p>
         </div>
       </div>
-      {bookId != null && <Passages bookId={bookId} partnerId={partnerId} sideBySide={width >= SIDE_BY_SIDE} />}
+      {bookId != null && <Passages kind={kind} bookId={bookId} partnerId={partnerId} sideBySide={width >= SIDE_BY_SIDE} />}
     </Page>
   );
 }
@@ -122,12 +137,14 @@ function BookList({
 
 /** The book chosen, and the books at the other end of its ribbons. */
 function Chosen({
+  kind,
   bookId,
   partnerId,
   nameOf,
   onPartner,
   onClear,
 }: {
+  kind: TieKind;
   bookId: number;
   partnerId: number | null;
   nameOf: (id: number) => string;
@@ -135,8 +152,9 @@ function Chosen({
   onClear: () => void;
 }) {
   const old = isOld(bookId);
-  const partners = partnersOf(bookId);
-  const total = quotationsOf(bookId).length;
+  const partners = TIES[kind].partnersOf(bookId);
+  const total = TIES[kind].of(bookId).length;
+  const alludes = kind === "allusions";
   return (
     <>
       <div className="flex items-start justify-between gap-3">
@@ -144,12 +162,14 @@ function Chosen({
           <h2 className="text-lg font-semibold text-ink">{nameOf(bookId)}</h2>
           <p className="text-sm text-ink-3">
             {total === 0
-              ? old
-                ? "The New Testament does not quote this book outright."
-                : "This book does not quote the Old Testament outright."
+              ? alludes
+                ? "None listed for this book."
+                : old
+                  ? "The New Testament does not quote this book outright."
+                  : "This book does not quote the Old Testament outright."
               : old
-                ? `Quoted ${count(total, "time")}, in ${count(partners.length, "book")}`
-                : `${count(total, "quotation")}, from ${count(partners.length, "book")}`}
+                ? `${alludes ? "Alluded to in" : "Quoted"} ${count(total, alludes ? "verse" : "time")}, in ${count(partners.length, "book")}`
+                : `${count(total, alludes ? "verse" : "quotation")}${alludes ? ` that ${total === 1 ? "alludes" : "allude"} to` : ", from"} ${count(partners.length, "book")}`}
           </p>
         </div>
         <Button size="sm" variant="ghost" icon={X} onClick={onClear}>
@@ -158,7 +178,7 @@ function Chosen({
       </div>
       {partners.length > 0 && (
         <BookList
-          label={old ? "Quoted in" : "Quotes from"}
+          label={old ? (alludes ? "Alluded to in" : "Quoted in") : alludes ? "Alludes to" : "Quotes from"}
           books={partners}
           hue={old ? "bg-group-c" : "bg-group-a"}
           selected={partnerId}
@@ -172,10 +192,15 @@ function Chosen({
 }
 
 /** Every quotation of the book chosen, or between the two, each with the
- * passage quoted beside the verse that quotes it. */
-function Passages({ bookId, partnerId, sideBySide }: { bookId: number; partnerId: number | null; sideBySide: boolean }) {
+ * passage quoted beside the verse that quotes it. Or every allusion. */
+function Passages({ kind, bookId, partnerId, sideBySide }: { kind: TieKind; bookId: number; partnerId: number | null; sideBySide: boolean }) {
   const { data: books } = useBooks();
-  const quotations = useMemo(() => quotationsOf(bookId, partnerId), [bookId, partnerId]);
+  const quotations = useMemo(() => {
+    const all = TIES[kind].of(bookId, partnerId);
+    // A verse may allude to several books at once: show the one asked for.
+    const old = isOld(bookId) ? bookId : partnerId;
+    return kind === "allusions" && old != null ? all.map((q) => ({ ...q, from: q.from.filter((r) => r.book_id === old) })) : all;
+  }, [kind, bookId, partnerId]);
   const refs = useMemo(() => [...new Map(quotations.flatMap((q) => [...q.from, q.at]).map((r) => [refKey(r), r])).values()], [quotations]);
   const { data, byKey } = usePassages(refs);
   if (quotations.length === 0) return null;
@@ -184,7 +209,7 @@ function Passages({ bookId, partnerId, sideBySide }: { bookId: number; partnerId
   return (
     <section className="mt-6" aria-labelledby="passages-heading">
       <h2 id="passages-heading" className="px-2 text-base font-semibold text-ink">
-        {partnerId == null ? `Every quotation ${isOld(bookId) ? "of" : "in"} ${bookName(books, bookId)}` : between(bookId, partnerId, (id) => bookName(books, id))}
+        {partnerId == null ? `Every ${kind.slice(0, -1)} ${isOld(bookId) ? toOld(kind) : "in"} ${bookName(books, bookId)}` : between(bookId, partnerId, (id) => bookName(books, id))}
       </h2>
       {sideBySide && (
         <div className={cx(columns, "border-b border-line px-2 pb-1 pt-3", sectionLabelClass)} aria-hidden="true">

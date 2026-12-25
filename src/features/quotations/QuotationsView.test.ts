@@ -48,11 +48,12 @@ afterEach(() => {
 });
 
 describe("the Quotations page", () => {
-  it("opens on every book, and says that allusions are not counted", () => {
+  it("opens on every book, and says that allusions are apart", () => {
     expect(button("Book 19")).toBeDefined();
     expect(button("Book 66")).toBeDefined();
     expect(button("Book 8")).toBeUndefined();
-    expect(text()).toContain("Allusions are not counted");
+    expect(text()).toContain("quotations only");
+    expect(text()).toContain("see Allusions");
     expect(host.querySelector("ol")).toBeNull();
   });
 
@@ -87,6 +88,23 @@ describe("the Quotations page", () => {
     press(host.querySelector('[data-book="58"]'));
     press(host.querySelector('[data-book="58"]'));
     expect(params()).toEqual({ bookId: null, partnerId: null });
+  });
+
+  it("turns to the allusions, keeps the book, and shows only the book asked for", () => {
+    press(button("Book 66"));
+    press(button("Allusions"));
+    expect(params()).toEqual({ bookId: 66, partnerId: null, allusions: true });
+    expect(text()).toContain("Every allusion in Book 66");
+    // Revelation 1:13 takes up Daniel and Ezekiel together.
+    expect(text()).toContain("words of 27:7:13:13");
+    expect(text()).toContain("words of 26:1:26:26");
+    press(button("Book 27"));
+    expect(params()).toEqual({ bookId: 66, partnerId: 27, allusions: true });
+    expect(text()).toContain("words of 27:7:13:13");
+    expect(text()).not.toContain("words of 26:1:26:26");
+    expect(text()).not.toContain("Compare the Septuagint");
+    press(button("Quotations"));
+    expect(params()).toEqual({ bookId: 66, partnerId: null });
   });
 
   it("goes back through the pane's history", () => {

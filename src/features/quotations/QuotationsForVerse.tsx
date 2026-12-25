@@ -7,34 +7,57 @@ import type { PassageRef } from "../../api/types";
 import { PassageRow } from "../reading/PassageRow";
 import { GreekComparison } from "./GreekComparison";
 import { QuotedText } from "./QuotedText";
-import { quotationsFor, type Quotation } from "./quotations";
+import { quotationsFor, type Quotation, type TieKind } from "./quotations";
 
 /** The passages at the other end of a verse's quotations: what a verse of
  * the New Testament quotes, or where one of the Old is quoted. */
 const passagesOf = (q: Quotation, quotes: boolean): PassageRef[] => (quotes ? q.from : [q.at]);
 
+const HEADINGS: Record<TieKind, { ofNew: string; ofOld: string }> = {
+  quotations: { ofNew: "Quotes from", ofOld: "Quoted in" },
+  allusions: { ofNew: "Alludes to", ofOld: "Alluded to in" },
+};
+
 /**
  * The quotations a verse makes ("Quotes from") or that are made of it
- * ("Quoted in"), at the head of the Cross references pane, with the words of
- * each in the reader's translation: on a phone there is no hover to preview
- * them by. Draws nothing for a verse with neither.
+ * ("Quoted in"), or its allusions in the same way, at the head of the Cross
+ * references pane, with the words of each in the reader's translation: on a
+ * phone there is no hover to preview them by. Draws nothing for a verse with
+ * neither.
  */
-export function QuotationsForVerse({ bookId, chapter, verse, testament }: { bookId: number; chapter: number; verse: number; testament: "OT" | "NT" }) {
+export function QuotationsForVerse({
+  kind = "quotations",
+  bookId,
+  chapter,
+  verse,
+  testament,
+}: {
+  kind?: TieKind;
+  bookId: number;
+  chapter: number;
+  verse: number;
+  testament: "OT" | "NT";
+}) {
   const { data: books } = useBooks();
-  const quotations = quotationsFor(bookId, chapter, verse);
+  const quotations = quotationsFor(bookId, chapter, verse, kind);
   const quotes = testament === "NT";
   const also = quotes ? quotations.flatMap((q) => q.also) : [];
   const { data, byKey } = usePassages(quotations.flatMap((q) => passagesOf(q, quotes)));
   if (quotations.length === 0) return null;
+  const heading = `${kind}-heading`;
 
   return (
-    <section aria-labelledby="quotations-heading" className="mb-2 border-b border-line pb-2">
+    <section aria-labelledby={heading} className="mb-2 border-b border-line pb-2">
       <div className="flex items-baseline justify-between gap-2 px-2 pb-1 pt-1">
-        <h3 id="quotations-heading" className="text-xs font-semibold uppercase tracking-wide text-ink-3">
-          {quotes ? "Quotes from" : "Quoted in"}
+        <h3 id={heading} className="text-xs font-semibold uppercase tracking-wide text-ink-3">
+          {quotes ? HEADINGS[kind].ofNew : HEADINGS[kind].ofOld}
         </h3>
         {/* A page opened from a study pane goes beside it, not over it. */}
-        <button type="button" className="text-xs text-accent hover:underline" onClick={(e) => openContent("quotations", { bookId }, { target: targetFor(e, "new") })}>
+        <button
+          type="button"
+          className="text-xs text-accent hover:underline"
+          onClick={(e) => openContent("quotations", { bookId, ...(kind === "allusions" && { allusions: true }) }, { target: targetFor(e, "new") })}
+        >
           All {quotes ? "in" : "of"} {bookName(books, bookId)}
         </button>
       </div>

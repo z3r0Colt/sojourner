@@ -58,7 +58,8 @@ describe("the Psalter's routes", () => {
 
 describe("the Quotations page's routes", () => {
   it("read back what they write", () => {
-    for (const params of [{ bookId: null, partnerId: null }, { bookId: 19, partnerId: null }, { bookId: 19, partnerId: 58 }, { bookId: 58, partnerId: 19 }]) {
+    for (const params of [{ bookId: null, partnerId: null }, { bookId: 19, partnerId: null }, { bookId: 19, partnerId: 58 }, { bookId: 58, partnerId: 19 },
+      { bookId: null, partnerId: null, allusions: true }, { bookId: 66, partnerId: 27, allusions: true }]) {
       expect(parseRoute(routeFor({ kind: "quotations", params }))).toEqual({ kind: "quotations", params });
     }
   });
@@ -66,6 +67,7 @@ describe("the Quotations page's routes", () => {
   it("drop a book the Bible has not, and a pair from one Testament", () => {
     expect(parseRoute("/quotations/67")).toEqual({ kind: "quotations", params: { bookId: null, partnerId: null } });
     expect(parseRoute("/quotations/19/23")).toEqual({ kind: "quotations", params: { bookId: 19, partnerId: null } });
+    expect(parseRoute("/quotations/allusions/66/58")).toEqual({ kind: "quotations", params: { bookId: 66, partnerId: null, allusions: true } });
   });
 });
 

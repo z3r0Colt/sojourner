@@ -312,7 +312,10 @@ export const PANE_KINDS: Registry = {
     kind: "quotations",
     label: "Quotations",
     icon: Quote,
-    title: (p, ctx) => (p.bookId ? `Quotations · ${bookName(ctx.books, p.bookId)}` : "Quotations"),
+    title: (p, ctx) => {
+      const page = p.allusions ? "Allusions" : "Quotations";
+      return p.bookId ? `${page} · ${bookName(ctx.books, p.bookId)}` : page;
+    },
     defaultWidth: 900,
     acceptsPassage: false,
     listed: true,
@@ -486,8 +489,8 @@ export function routeFor(content: PaneContent): string {
     case "harmony":
       return "/harmony";
     case "quotations": {
-      const { bookId, partnerId } = content.params;
-      return `/quotations${bookId ? `/${bookId}${partnerId ? `/${partnerId}` : ""}` : ""}`;
+      const { bookId, partnerId, allusions } = content.params;
+      return `/quotations${allusions ? "/allusions" : ""}${bookId ? `/${bookId}${partnerId ? `/${partnerId}` : ""}` : ""}`;
     }
     case "sermons":
       return "/sermons";
@@ -595,9 +598,13 @@ export function parseRoute(pathname: string, search = ""): ContentRequest | null
       return { kind: "harmony", params: {} };
     case "quotations": {
       // Two books only if they stand in different Testaments.
-      const book = bookId(a);
-      const partner = book != null ? bookId(b) : null;
-      return { kind: "quotations", params: { bookId: book, partnerId: partner != null && partner <= 39 !== book! <= 39 ? partner : null } };
+      const allusions = a === "allusions";
+      const book = bookId(allusions ? b : a);
+      const partner = book != null ? bookId(allusions ? c : b) : null;
+      return {
+        kind: "quotations",
+        params: { bookId: book, partnerId: partner != null && partner <= 39 !== book! <= 39 ? partner : null, ...(allusions && { allusions }) },
+      };
     }
     case "sermons": {
       const id = num(a);

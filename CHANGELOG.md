@@ -13,12 +13,18 @@ commit history; each release's installers and their checksums are on the
   Select a verse of the Old Testament and **Quoted in** lists every place that
   quotes it; select one of the New and **Quotes from** lists its sources, each
   with its words in the translation you are reading. There are 304 quotations,
-  taken from the Berean Standard Bible's footnotes. Allusions are not counted
-  among them.
+  taken from the Berean Standard Bible's footnotes.
+- **Alludes to** and **Alluded to in**, beneath them, show where the New
+  Testament takes up the Old's words without quoting them: 628 verses, from the
+  list Westcott and Hort drew up in 1882. Each was checked against the cross
+  references, or read, and 64 that cannot be followed in English or rest on
+  little were left out.
 - A new page, **Quotations** (in the sidebar under Scripture), draws the books
   of the Bible as a ring with a ribbon between each two that share quotations.
   Choose a book or a ribbon and every quotation is listed, the Old Testament
-  passage beside the New.
+  passage beside the New. **Allusions**, at the head of the page, does the same
+  for those: Revelation, which quotes the Old Testament 4 times, alludes to it
+  in 233 places.
 - Where a quotation follows the Septuagint, the Old Testament in Greek, more
   closely than the Hebrew, **Compare the Septuagint** beneath it sets the two
   Greek texts side by side and marks the words they have alike, with Brenton's
@@ -60,6 +66,8 @@ commit history; each release's installers and their checksums are on the
   "further").
 - On the web, the page no longer reloads itself a few seconds into a first
   visit.
+- Settings → About now credits OpenBible.info for the cross references, as its
+  licence asks.
 
 ## 0.5.0 (2026-11-12)
 
