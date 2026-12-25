@@ -45,7 +45,7 @@ afterEach(() => {
 
 describe("comparing the Greek", () => {
   it("waits to be asked", () => {
-    expect(text()).toBe("Compare the Greek");
+    expect(text()).toBe("Compare the Septuagint");
   });
 
   it("marks what the two texts have alike, counts it, and says where the Septuagint has the passage", () => {
@@ -55,6 +55,11 @@ describe("comparing the Greek", () => {
     expect(text()).toContain("5 words of the New Testament's Greek, marked above, stand in the Septuagint too");
     expect(text()).toContain("Psalms 39:7-9");
     expect(text()).toContain("Psalms 40:6-8 in English Bibles");
+  });
+
+  it("gives Brenton's English for those who do not read the Greek", () => {
+    act(() => host.querySelector("button")!.click());
+    expect(text()).toContain("Brenton's EnglishSacrifice and offering thou wouldest not; but a body hast thou prepared me");
   });
 
   it("begins from the Textus Receptus and changes edition", () => {

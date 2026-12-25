@@ -18,10 +18,12 @@ commit history; each release's installers and their checksums are on the
   Choose a book or a ribbon and every quotation is listed, the Old Testament
   passage beside the New.
 - Where a quotation follows the Septuagint, the Old Testament in Greek, more
-  closely than the Hebrew, **Compare the Greek** beneath it sets the two texts
-  side by side and marks the words they have alike. There are 73 of these, on
-  the Quotations page and in the Cross references pane, and the New Testament
-  can be shown in any of the five Greek editions.
+  closely than the Hebrew, **Compare the Septuagint** beneath it sets the two
+  Greek texts side by side and marks the words they have alike, with Brenton's
+  English translation of the Septuagint (1851) for those who do not read
+  Greek. There are 73 of these, on the Quotations page and in the Cross
+  references pane, and the New Testament can be shown in any of the five Greek
+  editions.
 
 ## 0.5.0 (2026-11-12)
 

@@ -74,9 +74,9 @@ describe("the quotations of a verse", () => {
     expect(text).toContain("Luke 22:37");
   });
 
-  it("offers the Greek under a quotation from the Septuagint, and under no other", () => {
+  it("offers the Septuagint under a quotation from the Septuagint, and under no other", () => {
     show(58, 10, 5);
-    expect(host.querySelector("[aria-expanded]")?.textContent).toBe("Compare the Greek");
+    expect(host.querySelector("[aria-expanded]")?.textContent).toBe("Compare the Septuagint");
     show(43, 19, 36);
     expect(host.querySelector("[aria-expanded]")).toBeNull();
   });

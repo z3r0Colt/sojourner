@@ -1,5 +1,6 @@
-// Builds src/features/quotations/septuagint.json: the Greek of every Old
-// Testament passage behind a quotation the BSB's notes send to the Septuagint.
+// Builds src/features/quotations/septuagint.json: the Septuagint's words, in
+// Greek and in English, for every Old Testament passage behind a quotation the
+// BSB's notes send to it.
 //
 //   node tools/build-septuagint.mjs
 //
@@ -11,6 +12,10 @@
 // passage is found here by where the Septuagint has it (`septuagintPlace`),
 // and the test beside this file holds every one against the Greek New
 // Testament that quotes it: a wrong verse would share no words with it.
+//
+// The English is Brenton's own, printed beside his Greek and numbered with it
+// (reference/brenton/SOURCES.md). It is not in bibles/usfm, where every
+// folder becomes a translation in the app.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,11 +25,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "src", "features", "quotations", "septuagint.json");
 const USFM = { Gen: "GEN", Exod: "EXO", Num: "NUM", Deut: "DEU", Ps: "PSA", Prov: "PRO", Isa: "ISA", Jer: "JER", Hos: "HOS", Joel: "JOL", Amos: "AMO", Hab: "HAB" };
 
+/** Where each edition's books are. */
+const FOLDER = { LXX: ["bibles", "usfm", "LXX"], BSB: ["bibles", "usfm", "BSB"], BRENTON: ["reference", "brenton"] };
+
 /** A book's verses in one edition, as "chapter.verse" to its words. */
 function readBook(edition, osis) {
   const code = USFM[osis];
   if (!code) throw new Error(`no USFM code for ${osis}`);
-  const dir = join(ROOT, "bibles", "usfm", edition);
+  const dir = join(ROOT, ...FOLDER[edition]);
   const file = readdirSync(dir).find((f) => f.endsWith(`-${code}.usfm`));
   const verses = new Map();
   let chapter = 0;
@@ -44,10 +52,25 @@ function readBook(edition, osis) {
   return verses;
 }
 
+/** Where Brenton's English ends a verse at another word than his Greek: the
+ * words at the end of the first verse that open the second in the Greek. */
+const DIVIDED = {
+  Isa: [["6.8", "6.9", "And he said, Go, and say to this people,"]],
+  Ps: [["33.17", "33.18", "The righteous cried, and the Lord hearkened to them,"]],
+};
+
 const books = new Map();
 const book = (edition, osis) => {
   const key = `${edition} ${osis}`;
-  if (!books.has(key)) books.set(key, readBook(edition, osis));
+  if (!books.has(key)) {
+    const verses = readBook(edition, osis);
+    for (const [before, after, words] of (edition === "BRENTON" && DIVIDED[osis]) || []) {
+      if (!verses.get(before).endsWith(words)) throw new Error(`${osis} ${before} no longer ends "${words}"`);
+      verses.set(before, verses.get(before).slice(0, -words.length).trim());
+      verses.set(after, `${words} ${verses.get(after)}`);
+    }
+    books.set(key, verses);
+  }
   return books.get(key);
 };
 const length = (edition, osis, chapter) => [...book(edition, osis).keys()].filter((k) => k.startsWith(`${chapter}.`)).length;
@@ -70,8 +93,8 @@ export function septuagintPlace(osis, chapter, verse) {
   return [chapter, verse];
 }
 
-/** Each passage by its English reference: its words, and `at`, its place in
- * the Septuagint where that is another. */
+/** Each passage by its English reference: its Greek, Brenton's English for it,
+ * and `at`, its place in the Septuagint where that is another. */
 export function buildSeptuagint() {
   const passages = {};
   for (const ref of buildQuotations().quotations.filter((q) => q.lxx).flatMap((q) => q.from)) {
@@ -79,14 +102,17 @@ export function buildSeptuagint() {
     const [first, last = first] = range.split("-").map(Number);
     const places = [];
     for (let v = first; v <= last; v++) places.push(septuagintPlace(osis, Number(chapter), v));
-    const text = places.map(([c, v]) => {
-      const words = book("LXX", osis).get(`${c}.${v}`);
-      if (!words) throw new Error(`the Septuagint has no ${osis} ${c}:${v}, for ${ref}`);
-      return words;
-    });
+    const wordsIn = (edition) =>
+      places
+        .map(([c, v]) => {
+          const words = book(edition, osis).get(`${c}.${v}`);
+          if (!words) throw new Error(`${edition} has no ${osis} ${c}:${v}, for ${ref}`);
+          return words;
+        })
+        .join(" ");
     const [[c, from], [, to]] = [places[0], places.at(-1)];
     const at = `${osis}.${c}.${from}${to > from ? `-${to}` : ""}`;
-    passages[ref] = { ...(at !== ref && { at }), text: text.join(" ") };
+    passages[ref] = { ...(at !== ref && { at }), text: wordsIn("LXX"), english: wordsIn("BRENTON") };
   }
   return passages;
 }

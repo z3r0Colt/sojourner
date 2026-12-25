@@ -69,7 +69,7 @@ describe("the Quotations page", () => {
     expect(params()).toEqual({ bookId: 19, partnerId: null });
   });
 
-  it("offers the Greek for as many as follow the Septuagint", () => {
+  it("offers the Septuagint for as many as follow the Septuagint", () => {
     press(button("Book 58"));
     press(button("Book 24"));
     const compare = host.querySelectorAll("ol [aria-expanded]");

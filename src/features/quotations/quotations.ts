@@ -51,15 +51,17 @@ const holds = (ref: PassageRef, bookId: number, chapter: number, verse: number) 
 
 export interface SeptuagintPassage {
   text: string;
+  /** Brenton's translation of it (1851). */
+  english: string;
   /** Its place in the Septuagint, where that is numbered otherwise. */
   at: PassageRef | null;
 }
 
 const SEPTUAGINT: ReadonlyMap<string, SeptuagintPassage> = new Map(
-  Object.entries(greek as Record<string, { at?: string; text: string }>).map(([ref, p]) => [refKey(parse(ref)), { text: p.text, at: p.at ? parse(p.at) : null }]),
+  Object.entries(greek as Record<string, { at?: string; text: string; english: string }>).map(([ref, p]) => [refKey(parse(ref)), { text: p.text, english: p.english, at: p.at ? parse(p.at) : null }]),
 );
 
-/** The Greek Old Testament's words for a passage quoted: only for those of a
+/** The Greek Old Testament's words for a passage quoted, with their English: only for those of a
  * quotation marked `lxx` (tools/build-septuagint.mjs). */
 export const septuagintFor = (ref: PassageRef): SeptuagintPassage | null => SEPTUAGINT.get(refKey(ref)) ?? null;
 

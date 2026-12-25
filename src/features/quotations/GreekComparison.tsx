@@ -15,7 +15,7 @@ const EDITIONS = ["TR", "BYZ", "SBLGNT", "WH", "TREG"];
 /**
  * Behind a button: the Septuagint's Greek for the passage quoted, beside the
  * Greek of the New Testament that quotes it, with the words the two have
- * alike marked. Only for a quotation the BSB sends to the Septuagint
+ * alike marked and Brenton's English under the Septuagint's. Only for a quotation the BSB sends to the Septuagint
  * (`quotation.lxx`), which is one whose words are not quite the Hebrew's.
  */
 export function GreekComparison({ quotation, sideBySide = false }: { quotation: Quotation; sideBySide?: boolean }) {
@@ -27,12 +27,12 @@ export function GreekComparison({ quotation, sideBySide = false }: { quotation: 
       <button
         type="button"
         aria-expanded={open}
-        aria-label={`Compare the Greek of ${formatRef(books, quotation.at)} with the Septuagint`}
+        aria-label={`Compare the Septuagint with ${formatRef(books, quotation.at)}`}
         onClick={() => setOpen(!open)}
         className={cx(linkClass, "inline-flex items-center gap-1 py-1 text-xs")}
       >
         <Chevron className="h-3.5 w-3.5" aria-hidden="true" />
-        Compare the Greek
+        Compare the Septuagint
       </button>
       {open && <Comparison quotation={quotation} sideBySide={sideBySide} />}
     </div>
@@ -54,7 +54,7 @@ function Comparison({ quotation, sideBySide }: { quotation: Quotation; sideBySid
       const greek = septuagintFor(ref);
       if (!greek) return [];
       const old = greekWords(greek.text);
-      return [{ ref, at: greek.at, words: old, alike: alikeWords(old, quoting) }];
+      return [{ ref, at: greek.at, english: greek.english, words: old, alike: alikeWords(old, quoting) }];
     });
     return { quoting, sources };
   }, [words, quotation]);
@@ -66,6 +66,8 @@ function Comparison({ quotation, sideBySide }: { quotation: Quotation; sideBySid
         <div className="space-y-4">
           {sources.map((s) => (
             <GreekText key={refKey(s.ref)} label="Septuagint" words={s.words} alike={s.alike.a} place={s.at ?? s.ref}>
+              <p className={cx(sectionLabelClass, "mt-3")}>Brenton's English</p>
+              <p className="mt-0.5 text-sm leading-relaxed text-ink-2">{s.english}</p>
               {s.at && <p className="mt-1 text-xs text-ink-3">{formatRef(books, s.ref)} in English Bibles. The Septuagint numbers it otherwise.</p>}
             </GreekText>
           ))}
@@ -90,7 +92,7 @@ function Comparison({ quotation, sideBySide }: { quotation: Quotation; sideBySid
             {alike.size === 1 ? "stands" : "stand"} in the Septuagint too.{" "}
           </>
         )}
-        The Septuagint is the Old Testament put into Greek before Christ came. This is the text Brenton printed in 1851. Accents and points are not compared, and a word with
+        The Septuagint is the Old Testament put into Greek before Christ came. This is the text Brenton printed in 1851, with his own translation. Accents and points are not compared, and a word with
         another ending is not marked.
       </p>
     </div>

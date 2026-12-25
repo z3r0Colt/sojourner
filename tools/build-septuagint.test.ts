@@ -41,6 +41,15 @@ describe("septuagint.json", () => {
     expect(septuagintPlace("Isa", 40, 3)).toEqual([40, 3]);
   });
 
+  it("has Brenton's English for the same verses, divided as the Greek is", () => {
+    const passages = buildSeptuagint();
+    for (const { english } of Object.values(passages)) expect(english).toMatch(/^[A-Za-z][^\\]+[.,:;?]$/);
+    expect(passages["Isa.6.9"].english).toMatch(/^And he said, Go, and say to this people, Ye shall hear indeed/);
+    expect(passages["Ps.34.12-16"].english).toMatch(/to destroy their memorial from the earth\.$/);
+    expect(passages["Ps.40.6-8"].english).toContain("a body hast thou prepared me");
+    expect(passages["Jer.31.31-34"].english).toContain("I will make a new covenant");
+  });
+
   it("has for every quotation the verse the New Testament quotes", () => {
     const passages = buildSeptuagint();
     const few = buildQuotations()
