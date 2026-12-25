@@ -58,6 +58,8 @@ commit history; each release's installers and their checksums are on the
   oaths ... thanksgivings upon special occasions" (it said "besides" and
   "several"), and Matthew 26:39 in the KJV "went a little farther" (it said
   "further").
+- On the web, the page no longer reloads itself a few seconds into a first
+  visit.
 
 ## 0.5.0 (2026-11-12)
 

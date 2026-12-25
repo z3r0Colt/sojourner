@@ -90,6 +90,8 @@ export async function promptInstall(): Promise<void> {
 }
 
 let reloading = false;
+/** The reader pressed Reload on a new version. */
+let accepted = false;
 
 function offerUpdate(registration: ServiceWorkerRegistration) {
   toast.prompt("A new version of Sojourner is ready.", {
@@ -97,6 +99,7 @@ function offerUpdate(registration: ServiceWorkerRegistration) {
     action: {
       label: "Reload",
       onClick: () => {
+        accepted = true;
         // The waiting worker takes over, and `controllerchange` reloads the
         // page onto the new files (never mid-way: the reader chose this).
         registration.waiting?.postMessage("skip-waiting");
@@ -144,8 +147,16 @@ export function start() {
   // Not in dev: a worker there would serve yesterday's files to the dev server.
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
 
+  // The first worker to be installed takes this page over too (it claims it,
+  // so the app is there offline from the first visit). The page is already on
+  // that worker's files and the reader may be reading: only a worker that
+  // replaces another, or one the reader asked for, reloads it. (A page forced
+  // past the cache has no worker, though one may be waiting: hence `accepted`.)
+  let controlled = navigator.serviceWorker.controller != null;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (reloading) return;
+    const first = !controlled && !accepted;
+    controlled = true;
+    if (first || reloading) return;
     reloading = true;
     window.location.reload();
   });
