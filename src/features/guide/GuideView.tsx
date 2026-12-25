@@ -49,10 +49,15 @@ import { layOutLesson, openStep } from "./openStep";
 import { DeeperSection } from "./DeeperSection";
 import { LessonSheet, NotebookSheet } from "./GuidePrint";
 import { useGuide, useHenryQuestions } from "./useGuideData";
+import { AnswerBox } from "./AnswerBox";
+import { INSTITUTE, instituteItem, instituteProgress } from "./institute/data";
+import { InstituteCourse } from "./institute/InstituteCourse";
+import { InstituteItemView } from "./institute/InstituteLesson";
 
 export function GuideView() {
   const [params] = usePaneParams("guide");
   const lesson = params.lessonId ? lessonById(params.lessonId) : undefined;
+  const item = instituteItem(params.lessonId);
   // A lesson opens at its top, not where the last one was left (its "next
   // lesson" button is at the bottom).
   const scroller = useRef<HTMLDivElement>(null);
@@ -60,10 +65,10 @@ export function GuideView() {
   // that returns anything but a function breaks React on unmount.)
   useEffect(() => {
     scroller.current?.scrollTo(0, 0);
-  }, [lesson?.id]);
+  }, [params.lessonId]);
   // Keyed by lesson: every lesson's steps share ids ("before", "check"), so
   // without it the next lesson would inherit this one's quiz picks and drafts.
-  return <div ref={scroller} className="h-full overflow-y-auto">{lesson ? <LessonView key={lesson.id} lesson={lesson} /> : <CourseView />}</div>;
+  return <div ref={scroller} className="h-full overflow-y-auto">{lesson ? <LessonView key={lesson.id} lesson={lesson} /> : item ? <InstituteItemView key={item.id} item={item} /> : <CourseView />}</div>;
 }
 
 // ---------------------------------------------------------------------------
@@ -71,37 +76,53 @@ export function GuideView() {
 
 function CourseView() {
   const { state, setState } = useGuide();
-  const [, setParams] = usePaneParams("guide");
-  const [printing, setPrinting] = useState(false);
-  const next = nextLesson(state);
-  const nextStarted = next ? state.lessons[next.id] : undefined;
-  const begun = Object.keys(state.lessons).length > 0;
-  const course = COURSES[0];
+  const which = state.course === INSTITUTE.id ? INSTITUTE.id : COURSES[0].id;
+  const cards = [
+    ...COURSES.map((c) => ({ id: c.id, title: c.title, ...courseProgress(c, state) })),
+    { id: INSTITUTE.id, title: INSTITUTE.title, ...instituteProgress(state) },
+  ];
 
   return (
     <div className={pageClass}>
       <p className={sectionLabelClass}>Guided study</p>
-      {/* The courses. With one, it is the page; the row says that it is a
-          course among courses to come, and how far through it the student
-          is. With a second, the row is where one is chosen. */}
-      <div className="mb-5 mt-1 grid gap-2 sm:grid-cols-2">
-        {COURSES.map((c) => {
-          const { finished, of } = courseProgress(c, state);
-          return (
-            <div key={c.id} aria-current={c.id === course.id ? "true" : undefined} className={cx(cardClass, c.id === course.id && "border-accent/50 bg-accent-soft")}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-accent">Course</p>
-              <p className="text-sm font-medium text-ink">{c.title}</p>
-              <p className="text-xs text-ink-3">
-                {finished === 0 ? `${of} lessons` : finished === of ? `All ${of} lessons finished` : `${finished} of ${of} lessons finished`}
-              </p>
-            </div>
-          );
-        })}
-        <div className={cx(cardClass, "border-dashed")}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-4">More to come</p>
-          <p className="text-sm text-ink-3">Other courses are being written. They will be listed here.</p>
-        </div>
+      {/* The courses: the one shown is marked, and another is a click away. */}
+      <div className="mb-5 mt-1 grid gap-2 sm:grid-cols-2" role="group" aria-label="Courses">
+        {cards.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={c.id === which}
+            onClick={() => setState((prev) => ({ ...prev, course: c.id }))}
+            className={cx(
+              // Not cardClass: its bg-surface would win over the chosen card's tint.
+              "rounded-lg border p-3 text-left",
+              c.id === which ? "border-accent/50 bg-accent-soft" : "border-line bg-surface hover:border-accent/60",
+            )}
+          >
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent">Course</p>
+            <p className="text-sm font-medium text-ink">{c.title}</p>
+            <p className="text-xs text-ink-3">
+              {c.finished === 0 ? `${c.of} lessons` : c.finished === c.of ? `All ${c.of} lessons finished` : `${c.finished} of ${c.of} lessons finished`}
+            </p>
+          </button>
+        ))}
       </div>
+      {which === INSTITUTE.id ? <InstituteCourse /> : <CatechismCourse />}
+    </div>
+  );
+}
+
+function CatechismCourse() {
+  const { state, setState } = useGuide();
+  const [, setParams] = usePaneParams("guide");
+  const [printing, setPrinting] = useState(false);
+  const next = nextLesson(state);
+  const nextStarted = next ? state.lessons[next.id] : undefined;
+  const course = COURSES[0];
+  const begun = course.lessons.some((l) => state.lessons[l.id]);
+
+  return (
+    <>
       <h1 className="reading-font mb-2 text-2xl font-semibold text-ink">{course.title}</h1>
       <p className="mb-6 text-sm text-ink-2">{course.summary}</p>
 
@@ -189,7 +210,7 @@ function CourseView() {
           )}
         </section>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -472,22 +493,6 @@ function Then({ lesson, guide }: { lesson: Lesson; guide: GuideState }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function AnswerBox({ initial, placeholder, onSave }: { initial: string; placeholder?: string; onSave: (text: string) => void }) {
-  const [text, setText] = useState(initial);
-  useEffect(() => setText(initial), [initial]);
-  return (
-    <textarea
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={() => text !== initial && onSave(text)}
-      placeholder={placeholder}
-      rows={3}
-      className={cx(textareaClass, "mt-2 w-full")}
-      aria-label="Your answer"
-    />
   );
 }
 

@@ -35,7 +35,7 @@ function refLabel(books: Book[] | undefined, p: Passage): string {
 
 /** Prints once `ready`, or after a few seconds whatever has loaded, so a
  * source missing from an older content.db never holds the sheet back. */
-function usePrintWhen(ready: boolean, onDone: () => void) {
+export function usePrintWhen(ready: boolean, onDone: () => void) {
   const [waited, setWaited] = useState(false);
   useEffect(() => {
     const t = window.setTimeout(() => setWaited(true), 4000);

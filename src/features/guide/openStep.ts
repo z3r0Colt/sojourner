@@ -4,7 +4,7 @@ import { toast } from "../../components/ui/toast";
 import { findPane, useWorkspaceStore, type PaneKind, type ParamsOf } from "../../state/workspaceStore";
 import { openContent, openPassage } from "../../workspace/openContent";
 import { applyWorkspace, indexTree, type SavedPane } from "../../workspace/presets";
-import { sectionId, type Lesson, type Passage, type StepOpen } from "./course";
+import { sectionId, type Lesson, type Passage, type Standard, type StepOpen } from "./course";
 
 /**
  * Opening a step's pane beside the Guide.
@@ -145,26 +145,46 @@ export async function openStep(open: StepOpen, guidePaneId: string): Promise<voi
  */
 export function layOutLesson(lesson: Lesson, commentarySources: CommentarySource[] | undefined): void {
   const ws = lesson.workspace;
-  const passage = passageParams(ws.passage);
+  layOutPanes({ name: lesson.title, lessonId: lesson.id, passage: ws.passage, study: ws.study, question: ws.question != null ? { doc: "wsc", n: ws.question } : undefined }, commentarySources);
+}
+
+/** The Guide on `lessonId`, the Bible on `passage` with `study` panes
+ * following it, and the Confessions on `question`. */
+export function layOutPanes(
+  {
+    name,
+    lessonId,
+    passage: at,
+    study,
+    question,
+  }: { name: string; lessonId: string; passage: Passage; study: PaneKind[]; question?: { doc: Standard; n: number } },
+  commentarySources: CommentarySource[] | undefined,
+): void {
+  const passage = passageParams(at);
   const panes: SavedPane[] = [
-    { kind: "guide", params: { lessonId: lesson.id }, linkGroup: null },
+    { kind: "guide", params: { lessonId }, linkGroup: null },
     { kind: "bible", params: { ...passage, activeVerse: passage.verse }, linkGroup: "A" },
-    ...ws.study.map((kind): SavedPane => ({ kind, params: passage, linkGroup: "A" })),
+    ...study.map((kind): SavedPane => ({ kind, params: passage, linkGroup: "A" })),
   ];
-  if (ws.question != null) {
-    panes.push({ kind: "westminster", params: { docCode: "wsc", sectionId: sectionId("wsc", ws.question) }, linkGroup: null });
+  if (question) {
+    panes.push({ kind: "westminster", params: { docCode: question.doc, sectionId: sectionId(question.doc, question.n) }, linkGroup: null });
   }
   // The right-hand column: the study panes and the Confessions, stacked
   // two high, any more as tabs in the lower slot.
   const right = panes.length - 2;
   const layout = right >= 2 ? "three-plus-one" : right === 1 ? "three" : "two";
   const widths = panes.map((p) => (p.kind === "guide" ? 560 : p.kind === "bible" ? 1000 : 460));
-  applyWorkspace({ name: lesson.title, tree: indexTree(layout, widths), panes }, commentarySources, { keepPassage: false });
+  applyWorkspace({ name, tree: indexTree(layout, widths), panes }, commentarySources, { keepPassage: false });
 
   // The Guide keeps the focus, so the student reads on from the lesson.
   const s = useWorkspaceStore.getState();
   const guide = s.panes.find((p) => p.kind === "guide");
   if (guide && findPane(s.panes, guide.id)) s.focusPane(guide.id);
+}
+
+/** A library book, beside the Guide. */
+export function openBookBeside(id: number, guidePaneId: string): void {
+  openBeside("resource", { id, find: null }, guidePaneId);
 }
 
 /** A title as a library might give it: no leading article, one kind of

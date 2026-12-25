@@ -29,6 +29,7 @@ tutorial, messages and the README.
 | Your notes on the passage being read, as a study pane | **My study** | Mine |
 | The ring of books and its passages | **Quotations** | the ring, connections |
 | The courses | **Guided study** | the tutorial |
+| Reformed Doctrine's parts, as the course names them | **Track**, **Module**, **Lesson**, **Assessment** (a module's), **Examination** (a track's) | unit, test, quiz |
 | The tour, the shortcuts and the tutorial | **Help** | Tutorial (the section's key in code) |
 | What a new install says it came for | its **purpose** | a mode, a profile |
 
