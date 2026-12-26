@@ -95,6 +95,7 @@ describe("the Quotations page", () => {
     press(button("Allusions"));
     expect(params()).toEqual({ bookId: 66, partnerId: null, allusions: true });
     expect(text()).toContain("Every allusion in Book 66");
+    expect(host.querySelector("h1")?.textContent).toBe("Allusions");
     // Revelation 1:13 takes up Daniel and Ezekiel together.
     expect(text()).toContain("words of 27:7:13:13");
     expect(text()).toContain("words of 26:1:26:26");
@@ -104,6 +105,7 @@ describe("the Quotations page", () => {
     expect(text()).not.toContain("words of 26:1:26:26");
     expect(text()).not.toContain("Compare the Septuagint");
     press(button("Quotations"));
+    expect(host.querySelector("h1")?.textContent).toBe("Quotations");
     expect(params()).toEqual({ bookId: 66, partnerId: null });
   });
 

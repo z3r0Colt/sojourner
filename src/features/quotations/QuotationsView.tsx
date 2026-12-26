@@ -54,7 +54,7 @@ export function QuotationsView() {
   const choose = (book: number, partner: number | null) => (book === bookId && partner === partnerId ? pick(null, null) : pick(book, partner));
 
   return (
-    <Page wide title="Quotations" lead={`Where the New Testament ${allusions ? "alludes to" : "quotes"} the Old. Choose a book, or a ribbon between two.`}>
+    <Page wide title={allusions ? "Allusions" : "Quotations"} lead={`Where the New Testament ${allusions ? "alludes to" : "quotes"} the Old. Choose a book, or a ribbon between two.`}>
       <Tabs
         className="mb-5"
         items={[
