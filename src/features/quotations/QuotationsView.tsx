@@ -11,7 +11,7 @@ import { usePane, usePaneParams } from "../../workspace/PaneContext";
 import { PassageRow } from "../reading/PassageRow";
 import { GreekComparison } from "./GreekComparison";
 import { between, QuotationRing, toOld } from "./QuotationRing";
-import { isOld, TIES, type BookCount } from "./quotationRing";
+import { isOld, TIES, type BookCount } from "./ringLayout";
 import { ALLUSIONS, QUOTATIONS, type TieKind } from "./quotations";
 import { QuotedText } from "./QuotedText";
 

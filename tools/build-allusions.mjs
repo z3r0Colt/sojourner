@@ -101,7 +101,8 @@ export function buildAllusions() {
   const setAside = [];
   let already = 0;
   let book;
-  for (const row of readFileSync(LIST, "utf8").trim().split("\n")) {
+  // A Windows checkout has the list's lines end in \r\n.
+  for (const row of readFileSync(LIST, "utf8").trim().split(/\r?\n/)) {
     if (row.startsWith("# ")) {
       book = row.slice(2);
       continue;

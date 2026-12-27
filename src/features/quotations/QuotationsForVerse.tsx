@@ -66,9 +66,12 @@ export function QuotationsForVerse({
           <Fragment key={[q.at, ...q.from].map(refKey).join("|")}>
             {passagesOf(q, quotes).map((passage) => (
               <PassageRow key={refKey(passage)} passage={passage}>
-                <QuotedText passage={passage} text={byKey.get(refKey(passage))} loaded={data != null} kjv={q.kjv} clamp />
+                {/* The label is the New Testament verse's: under an Old Testament
+                    passage it would read as that passage's. */}
+                <QuotedText passage={passage} text={byKey.get(refKey(passage))} loaded={data != null} kjv={q.kjv && !quotes} clamp />
               </PassageRow>
             ))}
+            {q.kjv && quotes && <li className="px-2 pb-1 text-xs text-ink-3">The quotation is in the King James and its Greek text</li>}
             {q.lxx && (
               <li>
                 <GreekComparison quotation={q} />

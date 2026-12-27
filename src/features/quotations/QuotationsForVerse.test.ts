@@ -68,7 +68,9 @@ describe("the quotations of a verse", () => {
   });
 
   it("labels a quotation only the King James has, and says when the words are missing", () => {
-    expect(show(40, 27, 35)).toContain("In the King James and its Greek text");
+    // On the verse that quotes, the label is the quotation's, not Psalm 22:18's.
+    expect(show(40, 27, 35)).toContain("The quotation is in the King James and its Greek text");
+    expect(host.querySelector("li button")!.textContent).not.toContain("King James");
     missing = ["41:15:28:28"];
     const text = show(23, 53, 12);
     expect(text).toContain("Mark 15:28Not in the translation you are reading.In the King James");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALLUSIONS, QUOTATIONS, type TieKind } from "./quotations";
-import { isOld, layoutRing, TIES } from "./quotationRing";
+import { isOld, layoutRing, TIES } from "./ringLayout";
 
 const PSALMS = 19;
 const HEBREWS = 58;

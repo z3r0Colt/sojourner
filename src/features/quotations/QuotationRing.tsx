@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { cx } from "../../components/ui/classes";
-import { isOld, layoutRing, TIES, type Span } from "./quotationRing";
+import { isOld, layoutRing, TIES, type Span } from "./ringLayout";
 import type { TieKind } from "./quotations";
 
 const THICKNESS = 12;

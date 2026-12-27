@@ -23,7 +23,8 @@ describe("allusions.json", () => {
   const from = (at: string) => allusions.find((a) => a.at === at)?.from;
 
   it("is what the list gives (else run node tools/build-allusions.mjs)", () => {
-    expect(readFileSync("src/features/quotations/allusions.json", "utf8")).toBe(allusionsFile());
+    // A Windows checkout has the file's lines end in \r\n.
+    expect(readFileSync("src/features/quotations/allusions.json", "utf8").replace(/\r\n/g, "\n")).toBe(allusionsFile());
   });
 
   it("has what the quotations set aside as the writer's own words", () => {

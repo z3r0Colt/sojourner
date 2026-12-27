@@ -27,7 +27,8 @@ describe("readNote", () => {
 
 describe("quotations.json", () => {
   it("is what the BSB's notes give (else run node tools/build-quotations.mjs)", () => {
-    expect(readFileSync("src/features/quotations/quotations.json", "utf8")).toBe(quotationsFile());
+    // A Windows checkout has the file's lines end in \r\n.
+    expect(readFileSync("src/features/quotations/quotations.json", "utf8").replace(/\r\n/g, "\n")).toBe(quotationsFile());
   });
 
   it("counts a quotation once, and leaves a likeness out", () => {

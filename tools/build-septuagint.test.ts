@@ -8,7 +8,7 @@ import { buildSeptuagint, septuagintFile, septuagintPlace } from "./build-septua
  * with Matthew book 1. */
 const testament = new Map<string, string[]>();
 for (const file of readdirSync("reference/morphology/greek").filter((f) => f.endsWith("-morphgnt.txt"))) {
-  for (const line of readFileSync(`reference/morphology/greek/${file}`, "utf8").split("\n")) {
+  for (const line of readFileSync(`reference/morphology/greek/${file}`, "utf8").split(/\r?\n/)) {
     const [place, , , word] = line.split(" ");
     if (!word) continue;
     const key = [place.slice(0, 2), place.slice(2, 4), place.slice(4)].map(Number).join(".");
@@ -26,7 +26,8 @@ function greekOf(ref: string): string[] {
 
 describe("septuagint.json", () => {
   it("is what Brenton's text gives (else run node tools/build-septuagint.mjs)", () => {
-    expect(readFileSync("src/features/quotations/septuagint.json", "utf8")).toBe(septuagintFile());
+    // A Windows checkout has the file's lines end in \r\n.
+    expect(readFileSync("src/features/quotations/septuagint.json", "utf8").replace(/\r\n/g, "\n")).toBe(septuagintFile());
   });
 
   it("finds a verse where the Septuagint has it", () => {
