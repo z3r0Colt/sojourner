@@ -63,8 +63,8 @@ caus-edst, cast-edst, set-tlest.
 
 A few lines fill the metre at their words' usual lengths but are sung another way ("God
 shin-ed glo-rious-ly", not "God shined glo-ri-ous-ly"). Those are given note by note in
-the build (`SUNG`), as the Free Church text marks them, along with Psalm 66:15's verb
-"pre-sent". Words Moby divides badly for a singer ("ref-use", "strang-er", "des-pise")
+the build (`SUNG`), as the Free Church text marks them, along with the verb "pre-sent"
+(Psalms 4:5 and 66:15). Words Moby divides badly for a singer ("ref-use", "strang-er", "des-pise")
 are put right in `DIVISIONS` in `tools/psalter-lexicon.mjs`.
 
 **syllables.json** — the psalter's own lexicon: every word of the built text, divided

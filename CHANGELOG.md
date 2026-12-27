@@ -9,7 +9,7 @@ commit history; each release's installers and their checksums are on the
 
 **The metrical psalter**
 
-- Words under the notes that were broken in the wrong place are put right in 73
+- Words under the notes that were broken in the wrong place are put right in 74
   lines: "re-fuse", "de-spise", "kins-men", "stran-ger", "res-cu'd" and others.
   Six of those lines gave a note to the wrong syllable and are now sung as the
   book sings them, such as "God shin-ed glo-rious-ly" (Psalm 50).

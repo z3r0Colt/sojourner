@@ -1042,7 +1042,9 @@ const SUNG = [
   { psalm: 74, sung: "They fir-ed have thy sanc-tuar-y," },
   // Rhymes with "no more be men-ti-on".
   { psalm: 83, sung: "from being a na-ti-on," },
-  // The verb, "pre-sent"; everywhere else the psalter has the other word.
+  // The verb, "pre-sent"; everywhere else the psalter has the other word
+  // ("this present life", "a present aid").
+  { psalm: 4, sung: "Of-f'rings pre-sent of right-eous-ness," },
   { psalm: 66, sung: "pre-sent an of-fer-ing." },
 ].map((entry) => ({ ...entry, text: entry.sung.replace(/-/g, ""), notes: entry.sung.split(/[ -]/) }));
 const sungUsed = new Set();
