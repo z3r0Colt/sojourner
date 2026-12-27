@@ -987,6 +987,7 @@ const CORRECTIONS = [
   { find: "shding", replace: "sliding" }, // Ps 66:9 -- "li" read as "h"
   { find: "stuffd", replace: "stuff'd" }, // the apostrophe lost
   { find: "Naphtìi's", replace: "Napht'li's" }, // Ps 68:27
+  { find: "Jerus'lems", replace: "Jerus'lem's" }, // Ps 137:7, "in Jerus'lem's day"; the apostrophe lost in both
   // Letters the Brown scan read as others, in the settings sung from it.
   { find: "Tord", replace: "Lord" },
   { find: "Lrom", replace: "From" },
@@ -1028,6 +1029,30 @@ const BOOK_BREAKS = [
   { psalm: 118, text: "The Lord hath me chastised sore, / but not to death giv'n over." },
 ];
 const bookBreaksUsed = new Set();
+
+// Lines whose words fill the metre one way and are sung another. Each is
+// given as the Free Church text marks it (è, a diaeresis, an underline), one
+// piece to a note; the pieces must spell the line.
+const SUNG = [
+  { psalm: 50, sung: "God shin-ed glo-rious-ly." },
+  { psalm: 50, sung: "hath shin-ed glo-rious-ly." },
+  { psalm: 36, sung: "There fallen are they, and ru-in-ed," },
+  // The feminine pair with "but God doth fail me never".
+  { psalm: 73, sung: "and por-ti-on for ever." },
+  { psalm: 74, sung: "They fir-ed have thy sanc-tuar-y," },
+  // Rhymes with "no more be men-ti-on".
+  { psalm: 83, sung: "from being a na-ti-on," },
+  // The verb, "pre-sent"; everywhere else the psalter has the other word.
+  { psalm: 66, sung: "pre-sent an of-fer-ing." },
+].map((entry) => ({ ...entry, text: entry.sung.replace(/-/g, ""), notes: entry.sung.split(/[ -]/) }));
+const sungUsed = new Set();
+
+/** The notes SUNG gives a line, or null for a line sung as it is counted. */
+function sungAs(psalm, text) {
+  const entry = SUNG.find((s) => s.psalm === psalm && s.text === text);
+  if (entry) sungUsed.add(entry);
+  return entry?.notes ?? null;
+}
 
 // Marks the word each BOOK_BREAKS couplet breaks after, in a setting's
 // words, wherever the couplet's words stand in that order.
@@ -1282,7 +1307,7 @@ for (const psalm of raw) {
         // at the word index it falls on, and its words divided one piece to
         // a note so they can be set under the tune.
         lines: group.map((ws, li) => {
-          const notes = notesOf(ws);
+          const notes = sungAs(psalm.number, ws.map((w) => w.text).join(" ")) ?? notesOf(ws);
           if (result.off.includes(i + li) || notes.length !== metre.pattern[li]) {
             const text = ws.map((w) => w.text).join(" ");
             const long = notes.length === metre.pattern[li] + 1 && feminine(ws.at(-1).text, li);
@@ -1374,6 +1399,8 @@ for (const psalm of raw) {
 // A correction that no longer finds its words is out of date, not harmless.
 const unusedBreaks = BOOK_BREAKS.filter((b) => !bookBreaksUsed.has(b));
 if (unusedBreaks.length) throw new Error(`BOOK_BREAKS entries not found: ${unusedBreaks.map((b) => `Psalm ${b.psalm} "${b.text}"`).join("; ")}`);
+const unusedSung = SUNG.filter((s) => !sungUsed.has(s));
+if (unusedSung.length) throw new Error(`SUNG entries not found: ${unusedSung.map((s) => `Psalm ${s.psalm} "${s.text}"`).join("; ")}`);
 
 writeFileSync(OUT, JSON.stringify(out, null, 1));
 

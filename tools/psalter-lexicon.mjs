@@ -262,6 +262,18 @@ function derive(word, moby, depth = 0) {
   return null;
 }
 
+// Words Moby divides where a singer would stumble: a verb divided as the noun
+// spelled like it ("ref-use", "rec-ord", "reb-el"), a point that leaves a
+// piece reading as another sound ("strang-er", "salm-on"), or one that parts
+// the wrong letters ("des-pise"). They are put right before any other word is
+// built on them, so "rendered" and "strangers" follow "render" and "stranger".
+// The psalter has "refuse" and "rebel" only as verbs, and sings "record" on
+// its second syllable even as a noun ("this shall be on re-cord").
+const DIVISIONS = [
+  "ad-der", "de-spise", "for-mer", "kins-man", "kins-men", "re-bel", "re-cord", "re-fuse", "ren-der",
+  "res-cue", "sal-mon", "stran-ger",
+];
+
 // Words the dictionaries divide for another language or another age. Each
 // is the psalter's own count, which the metre of every line it stands in
 // bears out.
@@ -275,16 +287,29 @@ const OVERRIDES = {
   // Free Church text slurs "ual" onto one note, all 22 times), so four is
   // its usual length here, and Moby's five only what the metre may ask for.
   continually: "con-tin-ual-ly/5",
+  amorites: "am-o-rites",
+  rebels: "reb-els", // the noun, "but reb-els do inhabit parched lands"
+  rememberance: "re-mem-ber-ance", // the book's own spelling
+  setteth: "set-teth", // Moby has "sett", a badger's
+  // What is left of "despis'd", "continu'd", "rescu'd" and "travell'd" with
+  // the ending off, which is how the module looks them up.
+  despis: "de-spis",
+  continu: "con-tin-u",
+  rescu: "res-cu",
+  travell: "trav-ell",
+  // The full word "prosp'rously" is divided from; in neither dictionary.
+  prosperously: "pros-per-ous-ly",
 };
 
 const cmu = readCmu(await source(SOURCES.cmu));
 const moby = readMoby(await source(SOURCES.moby), cmu);
+for (const division of DIVISIONS) moby.set(division.replace(/-/g, ""), division.split("-"));
 const common = (word) => word.length >= 4 && cmu.has(word);
 useLexicon(new Map());
 
 const entries = {};
 const missing = [];
-for (const word of vocabulary((w) => moby.has(w) || cmu.has(w))) {
+for (const word of vocabulary((w) => moby.has(w) || cmu.has(w) || w in OVERRIDES)) {
   const counts = cmu.get(word) ?? [];
   let pieces = derive(word, moby);
   if (OVERRIDES[word]) {

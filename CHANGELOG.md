@@ -7,6 +7,13 @@ commit history; each release's installers and their checksums are on the
 
 ## Unreleased
 
+**The metrical psalter**
+
+- Words under the notes that were broken in the wrong place are put right in 73
+  lines: "re-fuse", "de-spise", "kins-men", "stran-ger", "res-cu'd" and others.
+  Six of those lines gave a note to the wrong syllable and are now sung as the
+  book sings them, such as "God shin-ed glo-rious-ly" (Psalm 50).
+
 **Where the New Testament quotes the Old**
 
 - The Cross references pane now shows where the New Testament quotes the Old.

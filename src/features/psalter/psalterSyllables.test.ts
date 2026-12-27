@@ -52,6 +52,31 @@ describe("dividing the psalter's words for the notes", () => {
     expect(syllables("house'")).toBe(1);
   });
 
+  it("divides a verb as the verb, not as the noun spelled like it", () => {
+    expect(splitWord("refuse.", 2)).toEqual(["re", "fuse."]);
+    expect(splitWord("rebel;", 2)).toEqual(["re", "bel;"]);
+    expect(splitWord("rebels", 2)).toEqual(["reb", "els"]);
+    expect(splitWord("record,", 2)).toEqual(["re", "cord,"]);
+    expect(splitWord("despise", 2)).toEqual(["de", "spise"]);
+    expect(splitWord("despis'd", 2)).toEqual(["de", "spis'd"]);
+  });
+
+  it("leaves no piece that reads as another sound", () => {
+    expect(splitWord("kinsmen", 2)).toEqual(["kins", "men"]);
+    expect(splitWord("strangers", 2)).toEqual(["stran", "gers"]);
+    expect(splitWord("render'd", 2)).toEqual(["ren", "der'd"]);
+    expect(splitWord("rescu'd", 2)).toEqual(["res", "cu'd"]);
+    expect(splitWord("continu'd", 3)).toEqual(["con", "tin", "u'd"]);
+    expect(splitWord("prosp'rously;", 3)).toEqual(["pros", "p'rous", "ly;"]);
+    expect(splitWord("house's", 2)).toEqual(["hous", "e's"]);
+  });
+
+  it("gives a sounded -ed the consonant doubled for it", () => {
+    expect(splitWord("sinned", 2)).toEqual(["sin", "ned"]);
+    expect(splitWord("abhorred", 3)).toEqual(["ab", "hor", "red"]);
+    expect(splitWord("called", 2)).toEqual(["call", "ed"]);
+  });
+
   it("counts the words a rule of thumb gets wrong", () => {
     expect(syllables("lying")).toBe(2);
     expect(syllables("being")).toBe(2);

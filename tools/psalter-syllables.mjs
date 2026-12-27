@@ -267,10 +267,10 @@ function lookupUncached(w) {
     if (clitic[0] === "s'") clitic[0] = "'";
     const base = lookup(w.slice(0, -clitic[0].length));
     // "house's", "prince's": after a hiss the possessive is a syllable of
-    // its own, as the plural is ("hou-ses").
+    // its own, as the plural is ("hous-es").
     const last = base.pieces.at(-1) ?? "";
     if (clitic[0] === "'s" && /[aeiouy][^aeiouy]*(s|z|c|g)e$/.test(last)) {
-      return { pieces: [...base.pieces.slice(0, -1), last.slice(0, -2), last.slice(-2) + "'s"], alts: [], source: base.source };
+      return { pieces: [...base.pieces.slice(0, -1), last.slice(0, -1), "e's"], alts: [], source: base.source };
     }
     if (base.pieces.length) {
       return { pieces: [...base.pieces.slice(0, -1), base.pieces.at(-1) + clitic[0]], alts: base.alts, source: base.source };
@@ -591,7 +591,9 @@ function openOne(pieces) {
   for (let i = pieces.length - 1; i >= 0; i--) {
     const ed = pieces[i].match(/^(.*[a-z])(ed(?:ly)?)$/i);
     if (ed && /[aeiouy]/i.test(ed[1]) && (i === pieces.length - 1 || /^ly$/i.test(pieces[i + 1]))) {
-      return [...pieces.slice(0, i), ed[1], ed[2], ...pieces.slice(i + 1)];
+      // A consonant doubled for the ending goes with it: "sin-ned", "ab-hor-red".
+      const at = /[aeiouy]([bdgmnprt])\1$/i.test(ed[1]) ? ed[1].length - 1 : ed[1].length;
+      return [...pieces.slice(0, i), pieces[i].slice(0, at), pieces[i].slice(at), ...pieces.slice(i + 1)];
     }
   }
   // Two vowels sounded apart inside one piece: "prayer" -> "pray-er".

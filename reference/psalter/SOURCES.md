@@ -61,6 +61,12 @@ Church text do, though both scans print "has" (`PRINTED_FIXES`). A second-person
 lexicon lacks is divided on the verb it comes from, so its stem stays whole: gird-edst,
 caus-edst, cast-edst, set-tlest.
 
+A few lines fill the metre at their words' usual lengths but are sung another way ("God
+shin-ed glo-rious-ly", not "God shined glo-ri-ous-ly"). Those are given note by note in
+the build (`SUNG`), as the Free Church text marks them, along with Psalm 66:15's verb
+"pre-sent". Words Moby divides badly for a singer ("ref-use", "strang-er", "des-pise")
+are put right in `DIVISIONS` in `tools/psalter-lexicon.mjs`.
+
 **syllables.json** — the psalter's own lexicon: every word of the built text, divided
 into the syllables it is sung in ("a-gainst", "be-fore", "tab-er-na-cles"). Where a
 word is also said with a different count, that count follows it ("pray-er/1").

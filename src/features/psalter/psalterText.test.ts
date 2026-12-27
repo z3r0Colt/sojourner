@@ -163,6 +163,19 @@ describe("the metrical psalter's text", () => {
     }
   });
 
+  it("sings the lines that fill the metre two ways as the book does", () => {
+    const sungAs = (psalm: number, text: string, index = 0) =>
+      setting(psalm, index).stanzas!.flatMap((s) => s.lines).find((l) => l.text === text)?.syllables.join("-");
+    expect(sungAs(50, "God shined gloriously.")).toBe("God-shin-ed-glo-rious-ly.");
+    expect(sungAs(50, "hath shined gloriously.", 1)).toBe("hath-shin-ed-glo-rious-ly.");
+    expect(sungAs(36, "There fallen are they, and ruined,")).toBe("There-fallen-are-they,-and-ru-in-ed,");
+    expect(sungAs(73, "and portion for ever.")).toBe("and-por-ti-on-for-ever.");
+    expect(sungAs(74, "They fired have thy sanctuary,")).toBe("They-fir-ed-have-thy-sanc-tuar-y,");
+    expect(sungAs(83, "from being a nation,")).toBe("from-being-a-na-ti-on,");
+    expect(sungAs(66, "present an offering.")).toBe("pre-sent-an-of-fer-ing.");
+    expect(sungAs(137, "who in Jerus'lem's day,")).toBe("who-in-Je-rus'-lem's-day,");
+  });
+
   it("keeps a second-person verb's stem whole", () => {
     const notes = (psalm: number, n: number, line: number) => setting(psalm).stanzas![n - 1].lines[line - 1].syllables;
     expect(notes(18, 33, 3).slice(1, 3)).toEqual(["gird", "edst"]);
