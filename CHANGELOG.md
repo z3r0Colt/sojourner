@@ -7,6 +7,11 @@ commit history; each release's installers and their checksums are on the
 
 ## Unreleased
 
+## 0.5.1 (2026-12-31)
+
+Where the New Testament quotes and alludes to the Old, a second Guided
+study course, and the Atlas's journeys drawn the way they went.
+
 **The metrical psalter**
 
 - Words under the notes that were broken in the wrong place are put right in 74
