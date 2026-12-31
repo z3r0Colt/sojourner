@@ -279,6 +279,31 @@ export function placeImage(id: string, c: AtlasColors): ImageData | null {
   return ctx.getImageData(0, 0, size, size);
 }
 
+/** A leg that goes back over ground the journey has already covered
+ * (`retracedLegs`) is drawn this far to the right of its own direction, so
+ * the way out and the way back lie side by side like the two sides of a road. */
+const JOURNEY_ASIDE: ExpressionSpecification = [
+  "interpolate",
+  ["linear"],
+  ["zoom"],
+  3,
+  ["*", ["get", "aside"], 2.5],
+  9,
+  ["*", ["get", "aside"], 4.5],
+];
+/** The same for the leg's arrows: a symbol along a line is offset in its own
+ * turned frame, where down is the right of the line, and in units of its icon
+ * size (0.7). */
+const JOURNEY_ARROW_ASIDE: ExpressionSpecification = [
+  "interpolate",
+  ["linear"],
+  ["zoom"],
+  3,
+  ["case", ["==", ["get", "aside"], 1], ["literal", [0, 2.5 / 0.7]], ["literal", [0, 0]]],
+  9,
+  ["case", ["==", ["get", "aside"], 1], ["literal", [0, 4.5 / 0.7]], ["literal", [0, 0]]],
+];
+
 /** The image behind a journey's stop numbers. */
 export const STOP_PILL = "stop-pill";
 
@@ -459,7 +484,7 @@ export function buildStyle(c: AtlasColors, s: LayerSettings, terrain: TileSource
         source: "journey",
         filter: ["all", ["==", ["geometry-type"], "LineString"], ["!=", ["get", "way"], "open"]],
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": c.halo, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 4, 9, 7] },
+        paint: { "line-color": c.halo, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 4, 9, 7], "line-offset": JOURNEY_ASIDE },
       },
       {
         id: "journey-line",
@@ -467,7 +492,7 @@ export function buildStyle(c: AtlasColors, s: LayerSettings, terrain: TileSource
         source: "journey",
         filter: ["all", ["==", ["geometry-type"], "LineString"], ["!=", ["get", "way"], "open"]],
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": c.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 2, 9, 4], "line-opacity": 0.9 },
+        paint: { "line-color": c.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 2, 9, 4], "line-opacity": 0.9, "line-offset": JOURNEY_ASIDE },
       },
       // A leg of a Roman-era journey that no road serves: by sea, or across country.
       {
@@ -476,14 +501,14 @@ export function buildStyle(c: AtlasColors, s: LayerSettings, terrain: TileSource
         source: "journey",
         filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "way"], "open"]],
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": c.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 1.8, 9, 3.2], "line-opacity": 0.85, "line-dasharray": [2, 2] },
+        paint: { "line-color": c.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 1.8, 9, 3.2], "line-opacity": 0.85, "line-dasharray": [2, 2], "line-offset": JOURNEY_ASIDE },
       },
       {
         id: "journey-arrows",
         type: "symbol",
         source: "journey",
         filter: ["==", ["geometry-type"], "LineString"],
-        layout: { "symbol-placement": "line", "symbol-spacing": 90, "icon-image": "arrow", "icon-size": 0.7, "icon-allow-overlap": true, "icon-rotation-alignment": "map" },
+        layout: { "symbol-placement": "line", "symbol-spacing": 90, "icon-image": "arrow", "icon-size": 0.7, "icon-allow-overlap": true, "icon-rotation-alignment": "map", "icon-offset": JOURNEY_ARROW_ASIDE },
       },
       {
         id: "measure-line",

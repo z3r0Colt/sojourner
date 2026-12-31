@@ -20,7 +20,7 @@ import { useThemeVersion } from "../timeline/timelineTheme";
 import bordersData from "./borders.json";
 import { TRAVEL, bearingWord, daysText, distanceKm, formatDistance, pathKm, type LonLat, type Units } from "./geo";
 import { displayName, groupOf, kindsText, minZoom, type PlaceGroup } from "./places";
-import type { LegRoute } from "./routes";
+import { retracedLegs, type LegRoute } from "./routes";
 import { applySettings, atlasColors, buildStyle, placeImage, STOP_PILL, stopPillImage, type LayerSettings, type TileSource } from "./style";
 import { stopBadges } from "./stopBadges";
 import { LayersPanel } from "./LayersPanel";
@@ -145,16 +145,23 @@ function regionsGeoJSON(places: AtlasPlace[], selected: string | null, highlight
 function journeyGeoJSON(journey: AtlasJourney | null, routes: LegRoute[] | null, roman: boolean) {
   if (!journey) return { type: "FeatureCollection" as const, features: [] };
   const stops = journey.legs.filter((l) => l.lon != null && l.lat != null);
-  const legs = stops.slice(1).map((l, i) => {
-    const route = routes?.[i];
-    const coords = route?.coords ?? [
+  const lines = stops.slice(1).map((l, i): [number, number][] =>
+    routes?.[i]?.coords ?? [
       [stops[i].lon as number, stops[i].lat as number],
       [l.lon as number, l.lat as number],
-    ];
+    ],
+  );
+  // A leg back over ground already travelled is drawn beside it, not on it.
+  const aside = retracedLegs(lines);
+  const legs = lines.map((coords, i) => {
     // A leg on the road, or off it: a Roman-era leg off the road is drawn
     // open (by sea, or across country); an older one is a plain line.
-    const way = route?.by === "road" ? "road" : roman ? "open" : "line";
-    return { type: "Feature" as const, geometry: { type: "LineString" as const, coordinates: coords }, properties: { way } };
+    const way = routes?.[i]?.by === "road" ? "road" : roman ? "open" : "line";
+    return {
+      type: "Feature" as const,
+      geometry: { type: "LineString" as const, coordinates: coords },
+      properties: { way, aside: aside[i] ? 1 : 0 },
+    };
   });
   return { type: "FeatureCollection" as const, features: legs };
 }

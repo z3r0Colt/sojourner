@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { distanceKm } from "./geo";
-import { buildRoadGraph, routeLeg } from "./routes";
+import { buildRoadGraph, retracedLegs, routeLeg } from "./routes";
 
 const roads = JSON.parse(readFileSync(join(__dirname, "../../../public/atlas/roads.geojson"), "utf8"));
 const graph = buildRoadGraph(roads);
@@ -59,5 +59,38 @@ describe("journeys along the Roman roads", () => {
     const leg = routeLeg(graph, at.jerusalem, at.damascus);
     expect(leg.coords[0]).toEqual([at.jerusalem.lon, at.jerusalem.lat]);
     expect(leg.coords[leg.coords.length - 1]).toEqual([at.damascus.lon, at.damascus.lat]);
+  });
+});
+
+describe("a journey going back the way it came", () => {
+  it("marks the way back over a road, and the way out", () => {
+    // Paul's first journey: Iconium to Lystra to Derbe, then back to Lystra and Iconium.
+    const derbe = { lon: 33.36, lat: 37.35 };
+    const legs = [
+      routeLeg(graph, at.iconium, at.lystra),
+      routeLeg(graph, at.lystra, derbe),
+      routeLeg(graph, derbe, at.lystra),
+      routeLeg(graph, at.lystra, at.iconium),
+    ];
+    expect(retracedLegs(legs.map((l) => l.coords))).toEqual([true, true, true, true]);
+  });
+
+  it("marks a voyage sailed back, but not legs that only meet at a stop", () => {
+    const t: [number, number] = [at.troas.lon, at.troas.lat];
+    const n: [number, number] = [at.neapolis.lon, at.neapolis.lat];
+    const p: [number, number] = [at.philippi.lon, at.philippi.lat];
+    expect(retracedLegs([[t, n], [n, p]])).toEqual([false, false]);
+    expect(retracedLegs([[t, n], [n, p], [p, n], [n, t]])).toEqual([true, true, true, true]);
+  });
+
+  it("leaves a leg that only shares the road into a town", () => {
+    const out = routeLeg(graph, at.philippi, at.thessalonica);
+    const on = routeLeg(graph, at.thessalonica, { lon: 22.2, lat: 40.52 }); // Berea
+    expect(retracedLegs([out.coords, on.coords])).toEqual([false, false]);
+  });
+
+  it("ignores a leg between two stops at one spot", () => {
+    const h: [number, number] = [35.1, 31.53];
+    expect(retracedLegs([[h, h]])).toEqual([false]);
   });
 });

@@ -64,7 +64,20 @@ commit history; each release's installers and their checksums are on the
   Reformed Doctrine lessons that expound the verse.
 - Today's Continue follows the course opened last.
 
-**Fixed**
+**The Atlas's journeys**
+
+- A journey that goes back the way it came is now drawn that way. Paul's
+  first journey turns at Derbe and goes back through Lystra, Iconium and
+  Antioch, as Acts 14:21 says, instead of cutting across to Perga. A leg
+  that goes back over ground already travelled is drawn just beside the way
+  out, like the two sides of a road, each with its own arrows.
+- Fifteen journeys were checked against the text and put right. Paul's
+  third journey goes to Greece and back through Macedonia, and his
+  journeys pass Samothrace, Chios, Samos, Cos, Rhodes, Clauda and the Forum
+  of Appius. Joshua returns to the camp at Gilgal after each campaign. Abraham
+  goes back from Moriah to Beersheba, and no longer reaches Dan before Hebron.
+  Gideon, David, Elisha and Jacob's funeral come back the way the text says,
+  and Jonah no longer reaches Tarshish, which he never did.
 
 - Three words in the texts now read as first printed: the Confession 7.3
   "freely offereth unto sinners" (it said "offered"), 21.5 "Beside religious

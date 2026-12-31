@@ -248,6 +248,50 @@ export function journeyRoutes(journey: AtlasJourney, g: RoadGraph | null): LegRo
   });
 }
 
+/** How much of a leg must lie on another leg's ground before it is drawn
+ * beside it rather than on it. Two legs that only meet at a stop, or share
+ * the last few kilometres into a town, are not a going back. */
+const RETRACED_SHARE = 0.3;
+
+/**
+ * Which legs go over ground another leg of the journey also covers -- Paul
+ * going back from Derbe through Lystra, Iconium and Antioch, the way he had
+ * come. Drawn on one another, the way out and the way back are one line and
+ * the journey looks as if it never turned; drawn a little apart, like the two
+ * sides of a road, each shows its own direction. A leg is marked when at
+ * least RETRACED_SHARE of its length runs along segments another leg uses,
+ * in either direction.
+ */
+export function retracedLegs(lines: [number, number][][]): boolean[] {
+  const key = (p: [number, number]) => `${p[0].toFixed(5)}:${p[1].toFixed(5)}`;
+  const segments = lines.map((coords) => {
+    const out: { key: string; km: number }[] = [];
+    for (let i = 1; i < coords.length; i++) {
+      const a = key(coords[i - 1]);
+      const b = key(coords[i]);
+      if (a === b) continue;
+      const km = distanceKm({ lon: coords[i - 1][0], lat: coords[i - 1][1] }, { lon: coords[i][0], lat: coords[i][1] });
+      out.push({ key: a < b ? `${a}|${b}` : `${b}|${a}`, km });
+    }
+    return out;
+  });
+  // Which legs use each segment.
+  const users = new Map<string, Set<number>>();
+  segments.forEach((segs, i) => {
+    for (const s of segs) {
+      let set = users.get(s.key);
+      if (!set) users.set(s.key, (set = new Set()));
+      set.add(i);
+    }
+  });
+  return segments.map((segs) => {
+    const total = segs.reduce((sum, s) => sum + s.km, 0);
+    if (total === 0) return false;
+    const shared = segs.reduce((sum, s) => sum + (users.get(s.key)!.size > 1 ? s.km : 0), 0);
+    return shared >= total * RETRACED_SHARE;
+  });
+}
+
 /** The eras whose travellers went by the Roman roads. */
 export const ROMAN_ERAS = new Set(["The life of Christ", "The apostolic church"]);
 
